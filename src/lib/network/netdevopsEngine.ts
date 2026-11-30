@@ -1,4 +1,4 @@
-﻿import type { SwitchState, Port, Vlan } from '@/lib/network/types';
+import type { SwitchState, Port, Vlan } from '@/lib/network/types';
 import type { CanvasDevice } from '@/components/network/NetworkTopology/types/networkTopology.types';
 import { executeCommand } from '@/lib/network/executor';
 
@@ -567,10 +567,8 @@ export function executeNetDevOpsPythonScript(
       inConfigListDef = true;
       configCommandsList = [];
       const matches = [...line.matchAll(/['"]([^'"]+)['"]/g)];
-      if (matches.length > 0) {
-        for (const m of matches) {
-          configCommandsList.push(m[1]);
-        }
+      for (const m of matches) {
+        configCommandsList.push(m[1]);
       }
       if (line.includes(']')) {
         inConfigListDef = false;

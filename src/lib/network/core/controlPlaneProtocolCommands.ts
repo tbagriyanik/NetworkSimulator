@@ -615,13 +615,11 @@ export const cmdShowNetconfSessions: CommandHandler = (state, _input, ctx) => {
   output += `netconf ssh port ${NETCONF_PORT}: ${state.netconfSshEnabled ? 'listening' : 'disabled'}\n`;
   output += `sessions: ${sessions.length}\n`;
 
-  if (sessions.length > 0) {
-    for (const [client, session] of sessions) {
-      const status = session.established
-        ? (ctx.language === 'tr' ? 'açık' : 'established')
-        : (ctx.language === 'tr' ? 'kapalı' : 'closed');
-      output += `  ${client}  ${status}  last-message-id ${session.lastMessageId}\n`;
-    }
+  for (const [client, session] of sessions) {
+    const status = session.established
+      ? (ctx.language === 'tr' ? 'açık' : 'established')
+      : (ctx.language === 'tr' ? 'kapalı' : 'closed');
+    output += `  ${client}  ${status}  last-message-id ${session.lastMessageId}\n`;
   }
 
   const datastore = runtime.netconfYangData;
@@ -645,16 +643,14 @@ export const cmdShowMqttClients: CommandHandler = (state, _input, ctx) => {
   let output = `MQTT broker on port ${MQTT_PORT}\n`;
   output += `clients: ${clients.length}\n`;
 
-  if (clients.length > 0) {
-    for (const [clientId, client] of clients) {
-      const status = client.connected
-        ? (ctx.language === 'tr' ? 'bağlı' : 'connected')
-        : (ctx.language === 'tr' ? 'bağlantı kesildi' : 'disconnected');
-      const pending = Object.keys(client.pending || {}).length;
-      output += `  ${clientId}  ${status}  subscriptions: ${client.subscriptions.length}  pending: ${pending}\n`;
-      for (const topic of client.subscriptions) {
-        output += `    topic: ${topic}\n`;
-      }
+  for (const [clientId, client] of clients) {
+    const status = client.connected
+      ? (ctx.language === 'tr' ? 'bağlı' : 'connected')
+      : (ctx.language === 'tr' ? 'bağlantı kesildi' : 'disconnected');
+    const pending = Object.keys(client.pending || {}).length;
+    output += `  ${clientId}  ${status}  subscriptions: ${client.subscriptions.length}  pending: ${pending}\n`;
+    for (const topic of client.subscriptions) {
+      output += `    topic: ${topic}\n`;
     }
   }
 
