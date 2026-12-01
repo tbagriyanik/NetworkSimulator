@@ -1,6 +1,6 @@
 # 🌐 Network Simulator - Kapsamlı Kullanım Kılavuzu ve Eğitim Kitapçığı
 
-![Simulator Logo](https://network2026.vercel.app/app.png)
+![Simulator Logo](https://tuzlanet.netlify.app/app.png)
 
 ## 📘 İçindekiler
 1. [Network Simulator (Özellikler ve Yenilikler)](#network-simulator)
@@ -17,7 +17,7 @@
 
 A browser-based network simulator for learning switching, routing, wireless, IoT, CLI, and exam workflows.
 
-**Live app:** [network2026.vercel.app](https://network2026.vercel.app)
+**Live app:** [tuzlanet.netlify.app](https://tuzlanet.netlify.app)
 
 ## Güncel Ana Belge Notu
 

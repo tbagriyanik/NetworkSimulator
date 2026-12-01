@@ -63,8 +63,7 @@ terminali dahil olmak üzere zengin bir ağ laboratuvarı ortamı sunar.
 
 5. RESMİ BAĞLANTILAR VE DESTEK
 --------------------------------------------------------------------------------
-Canlı Web Sürümü    : https://network2026.vercel.app
-Alternatif Sunucu   : https://tuzlanet.vercel.app
+Canlı Web Sürümü    : https://tuzlanet.netlify.app
 GitHub Kaynak Kodu  : https://github.com/tbagriyanik/NetworkSimulator
 Eğitim Dokümantasyonu: Uygulama içindeki "Rehber" ve "Kitapçık" menüleri
 

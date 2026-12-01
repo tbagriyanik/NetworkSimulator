@@ -419,7 +419,7 @@ IP SLA, QoS, parser/CLI, LLDP, MSTP, 802.1X, SDN ve ağ entegrasyonları için o
 - 3 seviyeli akıllı yardım sistemi (Başlangıç, Orta, Sınav); context-aware CLI komut yardım ağacı ve ağ terimleri sözlüğü.
 - Ses sentezleyici ders anlatımı (Metin okuma - TTS).
 - Fault Injection (Hata enjeksiyonu ve pratik arıza giderme motoru).
-  - Otomatik PDF sertifika üretimi (Türkçe karakter korumalı, 1 yıllık geçerlilik süresi ve doğrulama kodlu). Sertifikalar `http://network2026.vercel.app/verify` adresinden doğrulama kodu ile sorgulanabilir; PDF üzerinde QR kod ve doğrulama kodu yer alır.
+  - Otomatik PDF sertifika üretimi (Türkçe karakter korumalı, 1 yıllık geçerlilik süresi ve doğrulama kodlu). Sertifikalar `http://tuzlanet.netlify.app/verify` adresinden doğrulama kodu ile sorgulanabilir; PDF üzerinde QR kod ve doğrulama kodu yer alır.
 
 ### 📂 Proje Yönetimi
 - **Yeni Başla (Yeni Proje):** Mevcut çalışmayı sıfırlayarak boş bir proje açar (varsayılan PC-1, PC-2, SWITCH-1). Önceki projeye ait tüm veriler — otomatik kayıt (`netsim_autosave`), geçmiş (`netsim_history`), pencere konumları, posta kutuları vb. — hem bellekten hem localStorage'dan tamamen temizlenir; böylece önceki proje hiçbir iz bırakmaz.
@@ -543,7 +543,7 @@ IP SLA, QoS, parser/CLI, LLDP, MSTP, 802.1X, SDN ve ağ entegrasyonları için o
 - 3-tier intelligent help system (Beginner, Intermediate, Exam), with context-aware CLI command trees and bilingual network terminology.
 - Built-in Text-to-Speech (TTS) narration for guided lessons.
 - Fault Injection (fault-injection and troubleshooting engine).
-  - Automated PDF Certificate generation (with Turkish character mapping, 1-year validity, and secure verification codes). Certificates can be verified by entering the verification code at `http://network2026.vercel.app/verify`; the PDF includes a QR code and the verification code.
+  - Automated PDF Certificate generation (with Turkish character mapping, 1-year validity, and secure verification codes). Certificates can be verified by entering the verification code at `http://tuzlanet.netlify.app/verify`; the PDF includes a QR code and the verification code.
 
 ### 📂 Project Management
 - **New Project / Start Fresh ("Yeni Başla"):** resets the current work and opens a blank project (default PC-1, PC-2, SWITCH-1). All data from the previous project — autosave (`netsim_autosave`), history (`netsim_history`), window positions, mailboxes, etc. — is fully cleared from both memory and localStorage, leaving no trace of the prior project.
