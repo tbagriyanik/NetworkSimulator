@@ -148,11 +148,9 @@ export function shapePacketQueue(
   const buffered: QosPacket[] = [];
   const rateBytesPerSec = config.rateBps / 8;
 
-  let totalBytes = 0;
   let totalDelayMs = 0;
 
   for (const pkt of packets) {
-    totalBytes += pkt.bytes;
     const pktDelayMs = (pkt.bytes / rateBytesPerSec) * 1000;
 
     // Standard shape buffer limit check (max 64 packets in queue)

@@ -116,6 +116,7 @@ describe('Performance Baseline - Rendering & Layout Budget', () => {
     const totalElapsed = performance.now() - started;
     const timePerMove = totalElapsed / rapidMoves;
     expect(currentX).toBe(100 + rapidMoves * 5);
+    expect(currentY).toBe(100 + rapidMoves * 3);
     expect(timePerMove).toBeLessThan(2);
   });
 });
