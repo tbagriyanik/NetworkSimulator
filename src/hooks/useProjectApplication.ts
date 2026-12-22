@@ -224,8 +224,9 @@ export function useProjectApplication({
       closeGuidedMode();
       resetWorkspaceUiState();
       resetToEmptyProject();
-      startExamProject(generateExamFromProject(projectData as ProjectData, language));
-      loadProjectData(projectData);
+      const generatedExam = generateExamFromProject(projectData as ProjectData, language);
+      startExamProject(generatedExam);
+      loadProjectData(generatedExam.data);
       toggleEditor(true);
       toast({
         title: language === 'tr' ? 'Proje Dönüştürüldü' : 'Project Converted',

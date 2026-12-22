@@ -476,6 +476,8 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
     }
   }
 
+  const cleanData = stripProjectConfigsForExam(projectData);
+
   return {
     id: `exam-custom-${Date.now()}`,
     tag: isTr ? 'ÖZEL SINAV' : 'CUSTOM EXAM',
@@ -487,6 +489,63 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
     tasks,
     durationMinutes: 30,
     difficulty: 'intermediate',
-    data: projectData as unknown as import('./exampleProjects').ExampleProject['data']
+    data: cleanData as unknown as import('./exampleProjects').ExampleProject['data']
+  };
+}
+
+/**
+ * Strips all PC and network device configurations from a project so that
+ * when an existing project is converted into an exam, students start with
+ * blank devices and do not receive pre-completed points.
+ */
+export function stripProjectConfigsForExam(projectData: ProjectData): ProjectData {
+  const cleanedTopologyDevices = projectData.topology?.devices?.map((d) => {
+    const record = { ...(d as unknown as Record<string, unknown>) };
+    delete record.ip;
+    delete record.subnet;
+    delete record.gateway;
+    delete record.dns;
+    delete record.ipv6;
+    delete record.ipv6Prefix;
+    delete record.ipv6Gateway;
+    delete record.ipv6Auto;
+    delete record.dhcp;
+    delete record.vlan;
+    delete record.state;
+    return record as unknown as ProjectDevice;
+  });
+
+  const cleanedDevices = Array.isArray(projectData.devices)
+    ? projectData.devices.map((d) => {
+        const record = { ...(d as unknown as Record<string, unknown>) };
+        delete record.ip;
+        delete record.subnet;
+        delete record.gateway;
+        delete record.dns;
+        delete record.ipv6;
+        delete record.ipv6Prefix;
+        delete record.ipv6Gateway;
+        delete record.ipv6Auto;
+        delete record.dhcp;
+        delete record.vlan;
+        delete record.state;
+        return record as unknown as ProjectDevice;
+      })
+    : undefined;
+
+  return {
+    ...projectData,
+    devices: cleanedDevices,
+    deviceOutputs: [],
+    pcOutputs: [],
+    pcHistories: [],
+    tasks: undefined,
+    steps: undefined,
+    topology: projectData.topology
+      ? {
+          ...projectData.topology,
+          devices: cleanedTopologyDevices ?? [],
+        }
+      : undefined,
   };
 }

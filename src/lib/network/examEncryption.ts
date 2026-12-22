@@ -35,8 +35,13 @@ export function encryptExamData(data: unknown): string {
   const json = JSON.stringify(data);
   const bytes = stringToUint8Array(json);
   const xored = xorBytes(bytes, EXAM_KEY_BYTES);
-  // Base64 URL safe encode (standart base64 de iş görür)
-  return btoa(String.fromCharCode(...xored));
+  // Convert in chunks to avoid Maximum call stack size exceeded on large topologies
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < xored.length; i += chunkSize) {
+    binary += String.fromCharCode(...xored.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
 }
 
 export function decryptExamData(encrypted: string): unknown {
