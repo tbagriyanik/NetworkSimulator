@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useAppStore } from '@/lib/store/appStore';
 import type { SwitchState, CableInfo } from '@/lib/network/types';
-import type { CanvasDevice, CanvasNote, DeviceType } from '@/components/network/NetworkTopology/types/networkTopology.types';
+import type { CanvasDevice, CanvasConnection, CanvasNote, DeviceType } from '@/components/network/NetworkTopology/types/networkTopology.types';
 import type { TerminalOutput } from '@/components/network/Terminal';
 import { BOOT_PROGRESS_MARKER } from '@/components/network/Terminal';
 import type { PCOutputLine } from '@/types/pageTypes';
@@ -62,6 +62,43 @@ export function useLoadProjectData({
   const setZoom = useAppStore(state => state.setZoom);
   const setPan = useAppStore(state => state.setPan);
   const setActiveTab = useAppStore(state => state.setActiveTab);
+
+  const normalizePcPorts = (device: CanvasDevice): CanvasDevice => {
+    const ports = Array.isArray(device.ports) ? device.ports : [];
+    if (device.type !== 'pc') {
+      return { ...device, ports, type: normalizeDeviceType(device.type) };
+    }
+
+    const normalizedPorts = [...ports];
+    const ethernetIndex = normalizedPorts.findIndex(port => port.id.toLowerCase() === 'eth0');
+    if (ethernetIndex === -1) {
+      normalizedPorts.unshift({ id: 'eth0', label: 'Eth0', status: 'disconnected' });
+    }
+
+    const consoleIndex = normalizedPorts.findIndex(port =>
+      port.id.toLowerCase() === 'com1' || port.id.toLowerCase() === 'console'
+    );
+    if (consoleIndex === -1) {
+      normalizedPorts.push({ id: 'com1', label: 'COM1', status: 'disconnected' });
+    } else {
+      normalizedPorts[consoleIndex] = {
+        ...normalizedPorts[consoleIndex],
+        id: 'com1',
+        label: 'COM1',
+      };
+    }
+
+    const wifiIndex = normalizedPorts.findIndex(port => port.id.toLowerCase() === 'wlan0');
+    if (wifiIndex === -1) {
+      normalizedPorts.push({ id: 'wlan0', label: 'WLAN0', status: 'disconnected', shutdown: true });
+    }
+
+    return {
+      ...device,
+      ports: normalizedPorts,
+      type: normalizeDeviceType(device.type),
+    };
+  };
 
   return useCallback((projectData: unknown, options?: { keepActiveDevice?: boolean }) => {
     try {
@@ -263,13 +300,23 @@ export function useLoadProjectData({
         const validDevices = safeTopologyDevices.filter(
           (device: CanvasDevice) => device && typeof device === 'object' && device.id && String(device.id).trim() !== ''
         );
-        const normalizedDevices = applyLinkLocalToUnconfiguredHosts(validDevices.map((device: CanvasDevice) => ({
-          ...device,
-          ports: Array.isArray(device.ports) ? device.ports : [],
-          type: normalizeDeviceType(device.type),
-        })));
+        const normalizedDevices = applyLinkLocalToUnconfiguredHosts(
+          validDevices.map((device: CanvasDevice) => normalizePcPorts(device))
+        );
         setTopologyDevices(normalizedDevices);
-        setTopologyConnections(safeTopologyConnections);
+        const deviceIds = new Set(normalizedDevices.map(device => device.id));
+        const normalizedConnections = safeTopologyConnections.map((connection: CanvasConnection) => ({
+          ...connection,
+          sourcePort: connection.sourcePort === 'console' && normalizedDevices.find(device => device.id === connection.sourceDeviceId)?.type === 'pc'
+            ? 'com1'
+            : connection.sourcePort,
+          targetPort: connection.targetPort === 'console' && normalizedDevices.find(device => device.id === connection.targetDeviceId)?.type === 'pc'
+            ? 'com1'
+            : connection.targetPort,
+        })).filter((connection: CanvasConnection) =>
+          deviceIds.has(connection.sourceDeviceId) && deviceIds.has(connection.targetDeviceId)
+        );
+        setTopologyConnections(normalizedConnections);
         setTopologyNotes(resolveNoteOverlap(safeTopologyNotes, normalizedDevices));
         if (typeof topology.zoom === 'number') setZoom(topology.zoom);
         if (safeTopologyPan && typeof safeTopologyPan.x === 'number' && typeof safeTopologyPan.y === 'number') setPan({ x: safeTopologyPan.x, y: safeTopologyPan.y });
@@ -293,11 +340,9 @@ export function useLoadProjectData({
         const validDevices = safeTopologyDevices.filter(
           (device: CanvasDevice) => device && typeof device === 'object' && device.id && String(device.id).trim() !== ''
         );
-        const normalizedDevices = applyLinkLocalToUnconfiguredHosts(validDevices.map((device: CanvasDevice) => ({
-          ...device,
-          ports: Array.isArray(device.ports) ? device.ports : [],
-          type: normalizeDeviceType(device.type),
-        })));
+        const normalizedDevices = applyLinkLocalToUnconfiguredHosts(
+          validDevices.map((device: CanvasDevice) => normalizePcPorts(device))
+        );
 
         const stpSyncedDevices = normalizedDevices.map((device) => {
           const deviceState = newDeviceStates.get(device.id);

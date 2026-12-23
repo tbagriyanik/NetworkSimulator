@@ -326,7 +326,7 @@ export function useCanvasActions({
         type === 'pc' || type === 'iot' || type === 'mobile' || type === 'printer'
           ? [
             ...(type === 'mobile' ? [] : [{ id: 'eth0', label: 'Eth0', status: 'disconnected' as const, macAddress: generateUniqueMacAddress([...allUsedMacs]) }]),
-            ...(type === 'pc' ? [{ id: 'console', label: 'Console', status: 'disconnected' as const }] : []),
+            ...(type === 'pc' ? [{ id: 'com1', label: 'COM1', status: 'disconnected' as const }] : []),
             ...(type === 'iot' || type === 'mobile' ? [{
               id: 'wlan0',
               label: 'WLAN0',

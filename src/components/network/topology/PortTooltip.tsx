@@ -54,7 +54,13 @@ export const PortTooltip: React.FC<PortTooltipProps> = ({
         <div className="flex items-center gap-2 mb-1">
           <span className="w-2 h-2 rounded-full bg-primary-500" />
           <span className="text-[10px] font-black tracking-widest opacity-30">
-            {portTooltip.portId}
+            {(() => {
+              const dev = deviceMap.get(portTooltip.deviceId);
+              const port = dev?.ports.find(p => p.id === portTooltip.portId);
+              return dev?.type === 'pc' && portTooltip.portId.toLowerCase().startsWith('com')
+                ? port?.label || portTooltip.portId
+                : portTooltip.portId;
+            })()}
           </span>
         </div>
 

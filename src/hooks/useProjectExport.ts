@@ -131,7 +131,7 @@ export function useProjectExport({
               }));
               const pcPorts = [
                 normalizedPorts.find(({ id }) => id === 'eth0'),
-                normalizedPorts.find(({ id }) => id === 'console' || id.startsWith('com')),
+                normalizedPorts.find(({ id }) => id === 'com1'),
                 normalizedPorts.find(({ id }) => id === 'wlan0'),
               ].filter((entry): entry is (typeof normalizedPorts)[number] => entry !== undefined);
               return {
