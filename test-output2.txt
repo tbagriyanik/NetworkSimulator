@@ -1,0 +1,13 @@
+npm notice run network-simulator@7.7.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 D:/netsim3
+
+(node:7952) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  250 passed (250)
+      Tests  2300 passed (2300)
+   Start at  13:46:35
+   Duration  6.90s (import 40%, environment 32%, tests 12%, worker 12%, setup 2%, transform 2%)
+

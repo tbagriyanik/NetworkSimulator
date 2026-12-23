@@ -124,10 +124,25 @@ export function useProjectExport({
         devices: topologyDevices
           .filter(d => d.id && d.id.trim() !== '')
           .map(d => {
-            if (d.type === 'pc' || d.type === 'iot' || d.type === 'mobile' || d.type === 'printer') {
+            if (d.type === 'pc') {
+              const normalizedPorts = d.ports.map(port => ({
+                port,
+                id: port.id.toLowerCase().trim(),
+              }));
+              const pcPorts = [
+                normalizedPorts.find(({ id }) => id === 'eth0'),
+                normalizedPorts.find(({ id }) => id === 'console' || id.startsWith('com')),
+                normalizedPorts.find(({ id }) => id === 'wlan0'),
+              ].filter((entry): entry is (typeof normalizedPorts)[number] => entry !== undefined);
               return {
                 ...d,
-                ports: d.ports.filter(p => p.id === 'eth0' || p.id === 'com1' || p.id === 'wlan0')
+                ports: pcPorts.map(({ port }) => port),
+              };
+            }
+            if (d.type === 'iot' || d.type === 'mobile' || d.type === 'printer') {
+              return {
+                ...d,
+                ports: d.ports.filter(p => p.id === 'eth0' || p.id === 'wlan0'),
               };
             }
             return d;

@@ -64,3 +64,4 @@ dev_server.log
 _api_backup/
 
 .vscode/settings.json
+test-output.txt
