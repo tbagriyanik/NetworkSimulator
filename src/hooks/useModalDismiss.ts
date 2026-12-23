@@ -11,6 +11,26 @@ export interface UseModalDismissOptions {
   lockScroll?: boolean;
 }
 
+// history.back() calls made by modal cleanup produce a popstate that must not be
+// treated as a user "back" press (e.g. React StrictMode re-runs effects, and the
+// re-mounted modal would otherwise close itself). This module-level listener is
+// registered on import, before any component popstate listener, so it can classify
+// each pop first.
+let pendingSelfBackPops = 0;
+let lastPopWasSelfInitiated = false;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    lastPopWasSelfInitiated = pendingSelfBackPops > 0;
+    if (lastPopWasSelfInitiated) pendingSelfBackPops--;
+  });
+}
+
+/** True when the popstate currently being dispatched was caused by a modal's own history.back(). */
+export function isSelfInitiatedPopState(): boolean {
+  return lastPopWasSelfInitiated;
+}
+
 /**
  * Universal hook providing ESC key and Mobile Back button (popstate) dismiss
  * support for all modal dialogs.
@@ -39,6 +59,7 @@ export function useModalDismiss({
     isClosingByHistoryRef.current = false;
 
     const handlePopState = () => {
+      if (isSelfInitiatedPopState()) return;
       if (hasPushedHistoryRef.current) {
         hasPushedHistoryRef.current = false;
         isClosingByHistoryRef.current = true;
@@ -53,6 +74,7 @@ export function useModalDismiss({
       if (hasPushedHistoryRef.current && !isClosingByHistoryRef.current) {
         hasPushedHistoryRef.current = false;
         try {
+          pendingSelfBackPops++;
           window.history.back();
         } catch {
           // Ignore history rollback failure if window is unmounting

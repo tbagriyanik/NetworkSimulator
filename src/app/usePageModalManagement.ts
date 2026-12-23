@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isSelfInitiatedPopState } from '@/hooks/useModalDismiss';
 
 interface PageModalManagementOptions {
   hasUnsavedChanges: boolean;
@@ -41,6 +42,8 @@ export function usePageModalManagement(options: PageModalManagementOptions): voi
 
   useEffect(() => {
     const handlePopState = () => {
+      // Pops caused by a modal's own cleanup must not close other UI (e.g. device config).
+      if (isSelfInitiatedPopState()) return;
       const opts = optionsRef.current;
       opts.setShowMobileMenu(false);
       opts.setConfirmDialog(null);

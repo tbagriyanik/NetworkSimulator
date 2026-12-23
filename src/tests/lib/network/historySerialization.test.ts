@@ -125,6 +125,33 @@ describe('historySerialization', () => {
     expect(decoded?.[1].state.deviceStates.get('sw-a')?.vlans['10'].id).toBe(10);
   });
 
+  it('stores only moved topology devices in deltas and restores them on decode', () => {
+    const pc = (x: number) => ({ id: 'pc-1', name: 'PC-1', type: 'pc' as DeviceType, ip: '', status: 'online' as const, x, y: 0, ports: [] });
+    const s1 = makeState('a', false, []);
+    const s2 = makeState('a', false, []);
+    s1.topologyDevices.push(pc(0));
+    s2.topologyDevices.push(pc(300));
+
+    const encoded = encodeHistoryForFile([entry(s1, 'topology'), entry(s2, 'topology')], 1, new Set(), new Set(['sw-a', 'pc-1']));
+
+    expect(encoded.deltas[0].topologyDevices).toBeUndefined();
+    expect(encoded.deltas[0].topologyDevicesChanged?.map(d => d.id)).toEqual(['pc-1']);
+
+    const decoded = decodeHistoryFile(encoded);
+    expect(decoded?.[1].state.topologyDevices.map(d => [d.id, d.x])).toEqual([['sw-a', 0], ['pc-1', 300]]);
+  });
+
+  it('falls back to full device list when devices are added or removed', () => {
+    const s1 = makeState('a', false, []);
+    const s2 = makeState('a', false, []);
+    s2.topologyDevices.push({ id: 'pc-9', name: 'PC-9', type: 'pc' as DeviceType, ip: '', status: 'online', x: 5, y: 5, ports: [] });
+
+    const encoded = encodeHistoryForFile([entry(s1, 'topology'), entry(s2, 'topology')], 1, new Set(), new Set(['sw-a', 'pc-9']));
+    expect(encoded.deltas[0].topologyDevices?.map(d => d.id)).toEqual(['sw-a', 'pc-9']);
+    expect(encoded.deltas[0].topologyDevicesChanged).toBeUndefined();
+    expect(decodeHistoryFile(encoded)?.[1].state.topologyDevices).toHaveLength(2);
+  });
+
   it('supports legacy full-snapshot format', () => {
     const legacy = {
       items: [

@@ -12,6 +12,7 @@ export interface SerializedHistoryDelta {
   operationType: HistoryOperationType;
   description?: string;
   topologyDevices?: CanvasDevice[];
+  topologyDevicesChanged?: CanvasDevice[];
   topologyConnections?: CanvasConnection[];
   topologyNotes?: CanvasNote[];
   cableInfo?: CableInfo;
@@ -153,7 +154,18 @@ function arraysEqual<T>(a: T[], b: T[]): boolean {
 function computeDelta(prev: CleanProjectState, cur: CleanProjectState): SerializedHistoryDelta {
   const delta: SerializedHistoryDelta = {} as SerializedHistoryDelta;
 
-  if (JSON.stringify(prev.topologyDevices) !== JSON.stringify(cur.topologyDevices)) delta.topologyDevices = cur.topologyDevices;
+  // Same device ids in the same order: store only the devices that changed.
+  // Otherwise (devices added, removed, or reordered) store the full list.
+  const sameDeviceOrder =
+    prev.topologyDevices.length === cur.topologyDevices.length &&
+    prev.topologyDevices.every((d, i) => d.id === cur.topologyDevices[i].id);
+  if (!sameDeviceOrder) {
+    delta.topologyDevices = cur.topologyDevices;
+  } else {
+    const prevById = new Map(prev.topologyDevices.map(d => [d.id, d]));
+    const changedDevices = cur.topologyDevices.filter(d => JSON.stringify(prevById.get(d.id)) !== JSON.stringify(d));
+    if (changedDevices.length > 0) delta.topologyDevicesChanged = changedDevices;
+  }
   if (JSON.stringify(prev.topologyConnections) !== JSON.stringify(cur.topologyConnections)) delta.topologyConnections = cur.topologyConnections;
   if (JSON.stringify(prev.topologyNotes) !== JSON.stringify(cur.topologyNotes)) delta.topologyNotes = cur.topologyNotes;
   if (JSON.stringify(prev.cableInfo) !== JSON.stringify(cur.cableInfo)) delta.cableInfo = cur.cableInfo;
@@ -333,8 +345,16 @@ function applyDelta(prev: ProjectState, delta: SerializedHistoryDelta): ProjectS
     });
   }
 
+  let topologyDevices = prev.topologyDevices;
+  if (delta.topologyDevices !== undefined) {
+    topologyDevices = structuredClone(delta.topologyDevices);
+  } else if (delta.topologyDevicesChanged) {
+    const changedById = new Map(delta.topologyDevicesChanged.map(d => [d.id, d]));
+    topologyDevices = prev.topologyDevices.map(d => (changedById.has(d.id) ? structuredClone(changedById.get(d.id)!) : d));
+  }
+
   return {
-    topologyDevices: delta.topologyDevices !== undefined ? structuredClone(delta.topologyDevices) : prev.topologyDevices,
+    topologyDevices,
     topologyConnections: delta.topologyConnections !== undefined ? structuredClone(delta.topologyConnections) : prev.topologyConnections,
     topologyNotes: delta.topologyNotes !== undefined ? structuredClone(delta.topologyNotes) : prev.topologyNotes,
     cableInfo: delta.cableInfo !== undefined ? { ...delta.cableInfo } : prev.cableInfo,
