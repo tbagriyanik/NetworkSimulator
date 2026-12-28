@@ -1,5 +1,13 @@
 # 📅 Network Simulator — Proje Geçmişi
 
+## v7.8.0 — 2026-12-28
+
+- **📝 Projeden sınava tam işlev aktarımı:** JSON proje dönüşümü PC servislerini, VLAN ve VLAN adlarını, trunk native/allowed VLAN ayarlarını, doğru IP atamalarını, statik/DHCP IP alma modunu, SSH/Telnet yapılandırmasını, enable parolalarını, parola şifrelemeyi ve `running-config` komutlarını sınav adımlarına ekler.
+- **🎯 Temiz sınav başlangıcı:** Üretilen sınav 0/100 puanla başlar; kaynak projedeki tamamlanma durumu sınava taşınmaz. IP alma modu gibi seçimler öğrencinin ilgili adımı yapmasıyla puanlanır.
+- **💾 Proje kayıt kararlılığı:** Undo geçmişinin JSON’a tekrar tekrar eklenmesi engellendi; geçici çıktı ve komut geçmişleri otomatik kayıtta sınırlandırıldı. Canvas notlarının `x`, `y`, `width` ve `height` değerleri tam olarak korunur.
+- **👩‍🏫 Öğretmen modu panel uyumu:** Sınav düzenleyici içeriği dar panellerde yatay taşma yapmadan görüntüler.
+- **✅ Doğrulama:** TypeScript, Next.js üretim derlemesi, lint, 250 test dosyası/2300 test ve performans testleri başarıyla tamamlandı.
+
 ## v7.6.0 — 2026-10-08
 
 - **🧭 Generate ve Canvas Etkileşim Tutarlılığı:** Otomatik CLI komutları cihaz bazında seri kuyruğa alındı; karakter kaybı, eşzamanlı yazım ve tekrarlanan `configure terminal` / `ip routing` komutları engellendi. İşlemsiz cihaz pencereleri açılmıyor, işlem tamamlanınca açılan pencereler kapanıyor. Cihazların tam gövde hit-area'sı, Alt-drag pencere taşıma ve PNG exportta canlı kablo geometrisi/font eşleşmesi güncellendi.

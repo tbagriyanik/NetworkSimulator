@@ -7,7 +7,6 @@ import { PCOutputLine } from '@/types/pageTypes';
 import { terminalOutputToOutputLines } from '@/components/network/pc-panel/PCPanel.types';
 import type { ExamProject } from '@/lib/network/examMode';
 import type { HistoryEntry } from '@/hooks/useHistory';
-import { encodeHistoryForFile } from '@/lib/network/historySerialization';
 
 interface UseProjectExportProps {
   deviceStates: Map<string, SwitchState>;
@@ -44,8 +43,8 @@ export function useProjectExport({
   cableInfo,
   activeDeviceId,
   activeDeviceType,
-  historyItems,
-  historyIndex,
+  historyItems: _historyItems,
+  historyIndex: _historyIndex,
   activeExam,
   language: _language,
   projectName,
@@ -77,8 +76,6 @@ export function useProjectExport({
     const syncedDeviceStates = new Map(deviceStates);
 
     // Serialize history as compact deltas (excluding PC/IoT switch states and large derived fields)
-    const serializedHistory = encodeHistoryForFile(historyItems, historyIndex, excludedDeviceIds, topologyDeviceIds);
-
     topologyDevices.forEach(device => {
       const state = syncedDeviceStates.get(device.id);
       if (state) {
@@ -154,7 +151,6 @@ export function useProjectExport({
       cableInfo: topologyDevices.length > 0 && topologyConnections.length > 0 ? cableInfo : { connected: false, cableType: 'straight', sourceDevice: 'pc', targetDevice: 'switchL2' },
       activeDeviceId: topologyDevices.find(d => d.id === activeDeviceId)?.id || '',
       activeDeviceType,
-      history: serializedHistory,
       ...(activeExam ? {
         examData: {
           id: activeExam.id,
@@ -166,7 +162,7 @@ export function useProjectExport({
         }
       } : {})
     };
-  }, [activeExam, deviceStates, deviceOutputs, pcOutputs, pcHistories, topologyDevices, topologyConnections, topologyNotes, cableInfo, activeDeviceId, activeDeviceType, historyItems, historyIndex]);
+  }, [activeExam, deviceStates, deviceOutputs, pcOutputs, pcHistories, topologyDevices, topologyConnections, topologyNotes, cableInfo, activeDeviceId, activeDeviceType]);
 
   const handleSaveProjectInternal = useCallback(() => {
     const projectData = getFullProjectData();

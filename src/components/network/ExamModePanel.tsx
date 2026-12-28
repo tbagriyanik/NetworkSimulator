@@ -77,6 +77,7 @@ export function ExamModePanel({
   const { openPrompt } = usePrompt();
 
   const [isChecklistExpanded, setIsChecklistExpanded] = useState(true);
+  const [taskFilter, setTaskFilter] = useState<'all' | 'completed' | 'pending'>('all');
   const [position, setPosition] = useState({ x: 0, y: 80 });
 
   // Elapsed time since exam started
@@ -272,6 +273,12 @@ export function ExamModePanel({
   if (!project) return null;
 
   const completedCount = project.tasks.filter(t => t.completed).length;
+  const pendingCount = project.tasks.length - completedCount;
+  const filteredTasks = project.tasks.filter((task) => {
+    if (taskFilter === 'completed') return !!task.completed;
+    if (taskFilter === 'pending') return !task.completed;
+    return true;
+  });
   const isOverTime = timeLeft !== null && timeLeft <= 0;
 
   if (isMinimized) {
@@ -414,7 +421,34 @@ export function ExamModePanel({
             </button>
             {isChecklistExpanded && (
               <div className="p-3 space-y-2">
-                {project.tasks.map((task) => (
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-secondary-100 dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700">
+                  {([
+                    { key: 'all', label: language === 'tr' ? 'Tümü' : 'All', count: project.tasks.length },
+                    { key: 'completed', label: language === 'tr' ? 'Biten' : 'Done', count: completedCount },
+                    { key: 'pending', label: language === 'tr' ? 'Bitmeyen' : 'Left', count: pendingCount },
+                  ] as const).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTaskFilter(item.key)}
+                      className={cn(
+                        "px-2 py-1 rounded-md text-[10px] font-bold transition-colors truncate",
+                        taskFilter === item.key
+                          ? "bg-white dark:bg-secondary-700 text-secondary-900 dark:text-secondary-100 shadow-sm"
+                          : "text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200"
+                      )}
+                    >
+                      {item.label} ({item.count})
+                    </button>
+                  ))}
+                </div>
+                {filteredTasks.length === 0 ? (
+                  <p className="text-center text-xs text-secondary-500 dark:text-secondary-400 py-4">
+                    {taskFilter === 'completed'
+                      ? (language === 'tr' ? 'Tamamlanan görev yok.' : 'No completed tasks.')
+                      : (language === 'tr' ? 'Kalan görev yok.' : 'No remaining tasks.')}
+                  </p>
+                ) : filteredTasks.map((task) => (
                   <div
                     key={task.id}
                     className={cn(

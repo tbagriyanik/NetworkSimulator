@@ -1,12 +1,11 @@
 import { useCallback } from 'react';
 import { useAppStore } from '@/lib/store/appStore';
 import type { SwitchState, CableInfo } from '@/lib/network/types';
-import type { CanvasDevice, CanvasConnection, CanvasNote, DeviceType } from '@/components/network/NetworkTopology/types/networkTopology.types';
+import type { CanvasDevice, CanvasConnection, DeviceType } from '@/components/network/NetworkTopology/types/networkTopology.types';
 import type { TerminalOutput } from '@/components/network/Terminal';
 import { BOOT_PROGRESS_MARKER } from '@/components/network/Terminal';
 import type { PCOutputLine } from '@/types/pageTypes';
-import type { ProjectState, HistoryEntry, SerializedHistoryEntry } from '@/hooks/useHistory';
-import { decodeHistoryFile } from '@/lib/network/historySerialization';
+import type { ProjectState, HistoryEntry } from '@/hooks/useHistory';
 import type { ExamProject } from '@/lib/network/examMode';
 import { errorHandler, STORAGE_ERRORS } from '@/lib/errors/errorHandler';
 import { useToast } from '@/hooks/use-toast';
@@ -47,7 +46,7 @@ export function useLoadProjectData({
   setTopologyKey,
   setHasUnsavedChanges,
   resetHistory,
-  loadHistory,
+  loadHistory: _loadHistory,
   normalizeDeviceType,
   applyLinkLocalToUnconfiguredHosts,
   resetWorkspaceUiState,
@@ -260,41 +259,6 @@ export function useLoadProjectData({
         setPcHistories(new Map());
       }
 
-      const resolveNoteOverlap = (notes: CanvasNote[], devices: CanvasDevice[]): CanvasNote[] => {
-        if (!Array.isArray(notes)) return [];
-        const deviceBoxes = (devices || []).filter(d => d && typeof d === 'object').map((d) => ({ x: (Number(d.x) || 0) - 50, y: (Number(d.y) || 0) - 35, w: 100, h: 70 }));
-        const placed: CanvasNote[] = [];
-        const overlaps = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
-          a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-        for (const note of notes) {
-          if (!note || typeof note !== 'object') continue;
-          const w = Math.max(160, Number(note.width) || 260);
-          const h = Math.max(80, Number(note.height) || 120);
-          let x = Number(note.x) || 0;
-          let y = Number(note.y) || 0;
-          let tries = 0;
-
-          while (tries < 80) {
-            const box = { x, y, w, h };
-            const collidesDevice = deviceBoxes.some((d) => overlaps(box, d));
-            const collidesNote = placed.some((n) => overlaps(box, { x: n.x, y: n.y, w: Math.max(160, Number(n.width) || 260), h: Math.max(80, Number(n.height) || 120) }));
-            if (!collidesDevice && !collidesNote) break;
-            x += 36;
-            if (x > 1200) {
-              x = 40;
-              y += 28;
-            }
-            tries += 1;
-          }
-
-          placed.push({ ...note, x, y });
-        }
-
-        return placed;
-      };
-
-
       // Load topology
       if (safeTopologyDevices.length > 0 || safeTopologyConnections.length > 0 || safeTopologyNotes.length > 0) {
         const validDevices = safeTopologyDevices.filter(
@@ -317,7 +281,9 @@ export function useLoadProjectData({
           deviceIds.has(connection.sourceDeviceId) && deviceIds.has(connection.targetDeviceId)
         );
         setTopologyConnections(normalizedConnections);
-        setTopologyNotes(resolveNoteOverlap(safeTopologyNotes, normalizedDevices));
+        // Notes are user-authored canvas objects. Never move or resize them
+        // while loading just to avoid visual overlap with devices/other notes.
+        setTopologyNotes(safeTopologyNotes);
         if (typeof topology.zoom === 'number') setZoom(topology.zoom);
         if (safeTopologyPan && typeof safeTopologyPan.x === 'number' && typeof safeTopologyPan.y === 'number') setPan({ x: safeTopologyPan.x, y: safeTopologyPan.y });
       } else {
@@ -450,26 +416,11 @@ export function useLoadProjectData({
         activeTab: resolvedActiveTab
       };
 
-      if (data.history && typeof data.history === 'object') {
-        const hData = data.history as { format?: string; items?: SerializedHistoryEntry[]; index?: number };
-        if (hData.items && hData.items.length > 0 || hData.format) {
-          try {
-            const deserializedItems = decodeHistoryFile(hData);
-            if (deserializedItems) {
-              setTimeout(() => loadHistory(deserializedItems, typeof hData.index === 'number' ? hData.index : 0), 100);
-            } else {
-              setTimeout(() => resetHistory(newState), 100);
-            }
-          } catch (e) {
-            logger.warn('Could not deserialize history from project file', e);
-            setTimeout(() => resetHistory(newState), 100);
-          }
-        } else {
-          setTimeout(() => resetHistory(newState), 100);
-        }
-      } else {
-        setTimeout(() => resetHistory(newState), 100);
-      }
+      // Undo history is session data, not project data. Starting a fresh
+      // history here prevents old files from re-applying stale topology
+      // snapshots (especially note positions and sizes) after the project has
+      // already been loaded.
+      setTimeout(() => resetHistory(newState), 100);
 
       return true;
     } catch (error) {
@@ -487,7 +438,7 @@ export function useLoadProjectData({
   }, [
     setDeviceStates, setDeviceOutputs, setPcOutputs, setPcHistories,
     setActiveDeviceId, setActiveDeviceType, setSelectedDevice, setCableInfo,
-    setTopologyKey, setHasUnsavedChanges, resetHistory, loadHistory,
+    setTopologyKey, setHasUnsavedChanges, resetHistory,
     normalizeDeviceType, applyLinkLocalToUnconfiguredHosts, resetWorkspaceUiState,
     startExamProject, setTopologyDevices, setTopologyConnections, setTopologyNotes,
     setZoom, setPan, setActiveTab, language, t, toast

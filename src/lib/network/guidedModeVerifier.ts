@@ -2,6 +2,16 @@ import type { SwitchState, Route, Port } from './types';
 import type { GuidedStep } from './guidedMode.types';
 import type { CanvasConnection, CanvasDevice } from '@/components/network/NetworkTopology/types/networkTopology.types';
 
+function serviceValueContains(actual: unknown, required: unknown): boolean {
+  if (Object.is(actual, required)) return true;
+  if (!actual || !required || typeof actual !== 'object' || typeof required !== 'object') return false;
+  const actualRecord = actual as Record<string, unknown>;
+  return Object.entries(required as Record<string, unknown>).every(([key, value]) => {
+    if (!(key in actualRecord)) return false;
+    return serviceValueContains(actualRecord[key], value);
+  });
+}
+
 export const checkStepCompletion = (
   step: GuidedStep,
   context: {
@@ -260,7 +270,17 @@ export const checkStepCompletion = (
           );
         }
         if ((service as Record<string, unknown>)[property] !== undefined) {
-          return (service as Record<string, unknown>)[property] === configValue;
+          const actual = (service as Record<string, unknown>)[property];
+          // Service arrays (DHCP pools, FTP files, mail accounts, etc.) are
+          // graded as partial required entries so a project can contain more
+          // than one configured item without making each task brittle.
+          if (Array.isArray(configValue) && Array.isArray(actual)) {
+            const matches = (actual as unknown[]).some(candidate =>
+              configValue.some(required => serviceValueContains(candidate, required))
+            );
+            return matches;
+          }
+          return actual === configValue;
         }
       }
 

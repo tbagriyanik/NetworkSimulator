@@ -90,7 +90,7 @@ export function TaskCard({
                 }
             }}
             className={cn(
-                "overflow-hidden transition-all duration-200",
+                "min-w-0 max-w-full overflow-hidden transition-all duration-200",
                 isDark ? "bg-secondary-800/40 border-secondary-700" : "bg-white border-secondary-200",
                 expandedTaskId === task.id ? "ring-1 ring-purple-500/50" : "",
                 draggedTaskId === task.id ? "opacity-40" : "",
@@ -98,10 +98,10 @@ export function TaskCard({
             )}
         >
             <div
-                className="p-3 flex items-center justify-between cursor-pointer group"
+                className="min-w-0 p-3 flex items-center justify-between cursor-pointer group"
                 onClick={() => setExpandedTaskId(expandedTaskId === task.id ? null : task.id)}
             >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div
                         className="flex items-center gap-1.5 cursor-grab active:cursor-grabbing text-secondary-400 hover:text-purple-500 touch-none"
                         onTouchStart={() => {
@@ -145,7 +145,7 @@ export function TaskCard({
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center gap-0.5 md:gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <div className="shrink-0 flex items-center gap-0.5 md:gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                     <TooltipWrapper title={isTr ? 'Yukarı Taşı' : 'Move Up'}>
                         <Button
                             variant="ghost"

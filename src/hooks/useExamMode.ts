@@ -208,9 +208,62 @@ export function useExamMode(): UseExamModeReturn {
   const exportExamFile = useCallback((projectData: unknown) => {
     if (!activeExam) return;
 
+    // Clone projectData and reset configured service settings referenced by exam tasks
+    // so students start with those tasks incomplete (e.g., DHCP off, pool empty).
+    let clonedData: unknown = projectData;
+    try {
+      clonedData = JSON.parse(JSON.stringify(projectData));
+    } catch {
+      clonedData = projectData;
+    }
+
+    if (clonedData && typeof clonedData === 'object') {
+      const dataObj = clonedData as {
+        devices?: Array<{ id?: string; state?: { services?: Record<string, Record<string, unknown>> } }>;
+        topology?: { devices?: Array<{ id?: string; services?: Record<string, Record<string, unknown>> }> };
+      };
+
+      const resetOnServices = (services: Record<string, Record<string, unknown>> | undefined, serviceName: string, prop: string) => {
+        if (!services || !services[serviceName]) return;
+        const svc = services[serviceName];
+        if (prop === 'enabled') {
+          svc.enabled = false;
+        } else if (Array.isArray(svc[prop])) {
+          svc[prop] = [];
+        } else {
+          delete svc[prop];
+        }
+      };
+
+      activeExam.tasks.forEach((task) => {
+        if (task.checkType !== 'config') return;
+        const configKey = task.checkParams?.configKey;
+        const targetId = task.checkParams?.targetDeviceId;
+        if (!configKey || !configKey.startsWith('services.')) return;
+        const parts = configKey.split('.');
+        if (parts.length < 3) return;
+        const [, serviceName, prop] = parts;
+
+        if (Array.isArray(dataObj.devices)) {
+          dataObj.devices.forEach((d) => {
+            if (!targetId || d.id === targetId) {
+              resetOnServices(d.state?.services, serviceName, prop);
+            }
+          });
+        }
+        if (Array.isArray(dataObj.topology?.devices)) {
+          dataObj.topology.devices.forEach((d) => {
+            if (!targetId || d.id === targetId) {
+              resetOnServices(d.services, serviceName, prop);
+            }
+          });
+        }
+      });
+    }
+
     const examData = {
       ...activeExam,
-      data: projectData, // Inject current project state (topology + device states)
+      data: clonedData, // Inject reset project state (topology + device states)
       isExam: true,
       startedAt: undefined,
       finishedAt: undefined, // Clear session data

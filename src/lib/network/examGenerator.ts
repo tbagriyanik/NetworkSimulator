@@ -3,6 +3,69 @@ import { DevicePort, ProjectDevice } from './examTypes';
 import { extractCliCommandsFromNotes, extractPcConfigsFromNotes, extractConnectionsFromNotes } from './examNoteExtractors';
 import { deterministicIdWithPrefix } from './randomServices';
 
+type ServiceValue = Record<string, unknown>;
+
+/** Convert a configured PC/server service into independently gradable tasks. */
+function addServiceTasks(
+  deviceId: string,
+  services: Record<string, unknown>,
+  addTask: (deviceId: string, title: { tr: string; en: string }, desc: { tr: string; en: string }, type: ExamTask['checkType'], params: ExamTask['checkParams']) => void
+) {
+  const labels: Record<string, { tr: string; en: string }> = {
+    dns: { tr: 'DNS', en: 'DNS' },
+    http: { tr: 'HTTP', en: 'HTTP' },
+    dhcp: { tr: 'DHCP', en: 'DHCP' },
+    ftp: { tr: 'FTP', en: 'FTP' },
+    mail: { tr: 'Mail', en: 'Mail' },
+    ntp: { tr: 'NTP', en: 'NTP' },
+    syslog: { tr: 'Syslog', en: 'Syslog' },
+  };
+  Object.entries(services).forEach(([serviceName, rawService]) => {
+    if (!rawService || typeof rawService !== 'object') return;
+    const service = rawService as ServiceValue;
+    if (service.enabled !== true) return;
+    const label = labels[serviceName] || { tr: serviceName.toUpperCase(), en: serviceName.toUpperCase() };
+    const addProperty = (property: string, value: unknown) => {
+      if (value === undefined || value === null || typeof value === 'object') return;
+      addTask(deviceId,
+        { tr: `${label.tr} ${property}`, en: `${label.en} ${property}` },
+        { tr: `${deviceId} üzerinde ${label.tr} servisinin ${property} değerini yapılandırın.`, en: `Configure ${property} for the ${label.en} service on ${deviceId}.` },
+        'config',
+        { configKey: `services.${serviceName}.${property}`, configValue: value }
+      );
+    };
+
+    if (service.enabled === true) {
+      addTask(deviceId,
+        { tr: `${label.tr} Servisini Etkinleştir`, en: `Enable ${label.en} Service` },
+        { tr: `${deviceId} üzerinde ${label.tr} servisini aktif edin.`, en: `Enable ${label.en} service on ${deviceId}.` },
+        'config',
+        { configKey: `services.${serviceName}.enabled`, configValue: true }
+      );
+    }
+
+    Object.entries(service).forEach(([property, value]) => {
+      if (property === 'enabled' || value === undefined || value === null) return;
+      if (Array.isArray(value)) {
+        value.forEach((item) => {
+          if (!item || typeof item !== 'object') return;
+          const itemLabel = (item as Record<string, unknown>).domain ||
+            (item as Record<string, unknown>).poolName ||
+            (item as Record<string, unknown>).name || property;
+          addTask(deviceId,
+            { tr: `${label.tr} ${String(itemLabel)}`, en: `${label.en} ${String(itemLabel)}` },
+            { tr: `${deviceId} üzerinde ${label.tr} ${String(itemLabel)} ayarını yapılandırın.`, en: `Configure ${label.en} ${String(itemLabel)} on ${deviceId}.` },
+            'config',
+            { configKey: `services.${serviceName}.${property}`, configValue: [item] }
+          );
+        });
+      } else {
+        addProperty(property, value);
+      }
+    });
+  });
+}
+
 /**
  * Automatically generates exam tasks from a project data object.
  * Analyzes connections, hostnames, IP configs, and VLANs.
@@ -33,10 +96,13 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
   }
 
   const addDeviceTask = (deviceId: string, title: { tr: string; en: string }, desc: { tr: string; en: string }, type: ExamTask['checkType'], params: ExamTask['checkParams']) => {
+    const taskParams = (type === 'command' || type === 'config') && deviceId !== 'note-cmd'
+      ? { ...params, targetDeviceId: params?.targetDeviceId || deviceId }
+      : params;
     // Deduplication - don't add the same task twice
     const isDuplicate = tasks.some(t =>
       t.checkType === type &&
-      JSON.stringify(t.checkParams) === JSON.stringify(params)
+      JSON.stringify(t.checkParams) === JSON.stringify(taskParams)
     );
     if (isDuplicate) return;
 
@@ -46,7 +112,7 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
       description: desc,
       weight: 0, // Will be balanced later
       checkType: type,
-      checkParams: params,
+      checkParams: taskParams,
       completed: false
     });
   };
@@ -110,6 +176,15 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
   // 3. PC IP Configuration Tasks from Topology Devices
   if ((projectData.topology?.devices?.length ?? 0) > 0) {
     projectData.topology?.devices?.forEach((d: ProjectDevice) => {
+      const ipConfigMode = (d as ProjectDevice & { ipConfigMode?: string }).ipConfigMode || 'static';
+      if (d.type === 'pc') {
+        addDeviceTask(d.id,
+          { tr: `${d.name || d.id} IP Alma Modu`, en: `${d.name || d.id} IP Mode` },
+          { tr: `${d.name || d.id} için ${ipConfigMode === 'dhcp' ? 'DHCP ile otomatik' : 'statik'} IP modunu seçin.`, en: `Select ${ipConfigMode === 'dhcp' ? 'DHCP automatic' : 'static'} IP mode for ${d.name || d.id}.` },
+          'config',
+          { configKey: `pc.${d.id}.ipConfigMode`, configValue: ipConfigMode }
+        );
+      }
       if (d.type === 'pc' && d.ip && d.ip !== '') {
         addDeviceTask(d.id,
           { tr: `${d.name || d.id} IP Yapılandırması`, en: `${d.name || d.id} IP Configuration` },
@@ -158,6 +233,32 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
   // 4. VLAN & Interface Tasks (Simplified)
   if (Array.isArray(projectData.devices)) {
     projectData.devices.forEach((d: ProjectDevice) => {
+      // Every non-default VLAN is a required exam item. The previous generator
+      // only inspected port assignments, which silently omitted empty VLANs and
+      // VLAN names.
+      const vlans = (d.state as (typeof d.state & { vlans?: Record<string, { id?: number; name?: string }> }) | undefined)?.vlans;
+      if (vlans) {
+        Object.entries(vlans).forEach(([id, vlan]) => {
+          const vlanId = Number(vlan.id ?? id);
+          if (!Number.isInteger(vlanId) || [1002, 1003, 1004, 1005].includes(vlanId)) return;
+          if (vlanId === 1 && (!vlan.name || vlan.name.toLowerCase() === 'default')) return;
+          addDeviceTask(d.id,
+            { tr: `${d.id} VLAN ${vlanId}`, en: `${d.id} VLAN ${vlanId}` },
+            { tr: `${d.id} üzerinde VLAN ${vlanId}${vlan.name ? ` (${vlan.name})` : ''} oluşturun.`, en: `Create VLAN ${vlanId}${vlan.name ? ` (${vlan.name})` : ''} on ${d.id}.` },
+            'command',
+            { commandPattern: `vlan ${vlanId}` }
+          );
+          if (vlan.name) {
+            addDeviceTask(d.id,
+              { tr: `VLAN ${vlanId} Adı`, en: `VLAN ${vlanId} Name` },
+              { tr: `VLAN ${vlanId} adını "${vlan.name}" yapın.`, en: `Set VLAN ${vlanId} name to "${vlan.name}".` },
+              'config',
+              { configKey: `vlans.${vlanId}.name`, configValue: vlan.name }
+            );
+          }
+        });
+      }
+
       // Interface IPs (Router/L3 Switch) & WLAN
       if (d.state?.ports) {
         Object.values(d.state.ports).forEach((p: DevicePort) => {
@@ -210,34 +311,40 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
 
       // DNS & HTTP Services
       if (d.state?.services) {
-        const s = d.state.services;
-        if (s.dns?.enabled) {
-          addDeviceTask(d.id,
-            { tr: 'DNS Servisini Etkinleştir', en: 'Enable DNS Service' },
-            { tr: `${d.id} üzerinde DNS servisini aktif edin.`, en: `Enable DNS service on ${d.id}.` },
-            'config',
-            { configKey: 'services.dns.enabled', configValue: true }
-          );
-
-          if ((s.dns.records?.length ?? 0) > 0) {
-            (s.dns.records ?? []).forEach((rec: { domain: string; address: string }) => {
-              addDeviceTask(d.id,
-                { tr: `DNS Kaydı: ${rec.domain}`, en: `DNS Record: ${rec.domain}` },
-                { tr: `${rec.domain} alan adını ${rec.address} IP adresine yönlendirin.`, en: `Add DNS record for ${rec.domain} pointing to ${rec.address}.` },
-                'config',
-                { configKey: 'services.dns.records', configValue: [rec] }
-              );
-            });
-          }
-        }
+        addServiceTasks(d.id, d.state.services, addDeviceTask);
       }
     });
   }
+
+  // PC services live on topology devices (not in the switch-state collection).
+  // Include every configured service and its meaningful settings.
+  (projectData.topology?.devices ?? []).forEach((d) => {
+    const services = (d as unknown as { services?: Record<string, unknown> }).services;
+    if (services) addServiceTasks(d.id, services, addDeviceTask);
+  });
 
   // 5. Comprehensive Device Configuration Tasks (Security, Routing, Ports)
   if (Array.isArray(projectData.devices)) {
     projectData.devices.forEach((d: ProjectDevice) => {
       if (!d.state) return;
+
+      // runningConfig is the authoritative list for commands that do not have
+      // a dedicated state field yet (RSA/SSH, ACL, NAT, encryption, banners,
+      // shutdown/no shutdown, protocol subcommands, etc.).
+      const runningConfig = (d.state as typeof d.state & { runningConfig?: unknown }).runningConfig;
+      if (Array.isArray(runningConfig)) {
+        runningConfig.forEach((rawCommand) => {
+          if (typeof rawCommand !== 'string') return;
+          const command = rawCommand.trim();
+          if (!command || command === '!' || command === 'end' || command === 'exit' || command.startsWith('!')) return;
+          addDeviceTask(d.id,
+            { tr: `${d.id} komutu: ${command}`, en: `${d.id} command: ${command}` },
+            { tr: `${d.id} üzerinde "${command}" komutunu çalıştırın.`, en: `Execute "${command}" on ${d.id}.` },
+            'command',
+            { commandPattern: command }
+          );
+        });
+      }
 
       // Security: enable secret
       if (d.state.security?.enableSecret) {
@@ -245,7 +352,20 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
           { tr: `Enable Secret`, en: `Enable Secret` },
           { tr: `${d.id} üzerinde enable secret şifresi belirleyin.`, en: `Set enable secret password on ${d.id}.` },
           'command',
-          { commandPattern: 'enable secret' }
+          { commandPattern: `enable secret ${d.state.security.enableSecret}` }
+        );
+      }
+
+      const extendedSecurity = d.state.security as (typeof d.state.security & {
+        enablePassword?: string;
+        vtyLines?: { transportInput?: ('ssh' | 'telnet' | 'all' | 'none')[] };
+      }) | undefined;
+      if (extendedSecurity?.enablePassword) {
+        addDeviceTask(d.id,
+          { tr: 'Enable Password', en: 'Enable Password' },
+          { tr: `${d.id} üzerinde enable password şifresi belirleyin.`, en: `Set the enable password on ${d.id}.` },
+          'command',
+          { commandPattern: `enable password ${extendedSecurity.enablePassword}` }
         );
       }
 
@@ -277,6 +397,18 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
           'command',
           { commandPattern: 'service password-encryption' }
         );
+      }
+
+      const transportInput = extendedSecurity?.vtyLines?.transportInput || [];
+      for (const protocol of ['ssh', 'telnet'] as const) {
+        if (transportInput.includes(protocol)) {
+          addDeviceTask(d.id,
+            { tr: `VTY ${protocol.toUpperCase()} Erişimi`, en: `VTY ${protocol.toUpperCase()} Access` },
+            { tr: `${d.id} VTY hatlarında ${protocol.toUpperCase()} erişimini etkinleştirin.`, en: `Enable ${protocol.toUpperCase()} access on ${d.id} VTY lines.` },
+            'command',
+            { commandPattern: `transport input ${protocol}` }
+          );
+        }
       }
 
       // Security: local users
@@ -334,6 +466,7 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
       // Port configurations
       if (d.state.ports) {
         Object.values(d.state.ports).forEach((p: DevicePort) => {
+          const extendedPort = p as DevicePort & { allowedVlans?: number[] | string; nativeVlan?: number };
           // Trunk port
           if (p.mode === 'trunk') {
             addDeviceTask(d.id,
@@ -342,6 +475,25 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
               'command',
               { commandPattern: `switchport mode trunk` }
             );
+            if (extendedPort.nativeVlan !== undefined) {
+              addDeviceTask(d.id,
+                { tr: `${p.id} Native VLAN`, en: `${p.id} Native VLAN` },
+                { tr: `${d.id} ${p.id} trunk native VLAN değerini ${extendedPort.nativeVlan} yapın.`, en: `Set native VLAN ${extendedPort.nativeVlan} on ${d.id} ${p.id}.` },
+                'config',
+                { configKey: `ports.${p.id}.nativeVlan`, configValue: extendedPort.nativeVlan }
+              );
+            }
+            if (extendedPort.allowedVlans !== undefined) {
+              const allowed = Array.isArray(extendedPort.allowedVlans)
+                ? extendedPort.allowedVlans
+                : String(extendedPort.allowedVlans).split(',').map(v => Number(v.trim())).filter(Number.isFinite);
+              addDeviceTask(d.id,
+                { tr: `${p.id} İzinli VLAN'lar`, en: `${p.id} Allowed VLANs` },
+                { tr: `${d.id} ${p.id} trunk portunda izin verilen VLAN listesini ayarlayın.`, en: `Set the allowed VLAN list on ${d.id} ${p.id} trunk port.` },
+                'config',
+                { configKey: `ports.${p.id}.allowedVlans`, configValue: allowed }
+              );
+            }
           }
 
           // Port access VLAN (skip default VLAN 1 and reserved VLANs 1002-1005)
@@ -476,6 +628,15 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
     }
   }
 
+  // Conversion always creates a fresh exam state. This final normalization is
+  // intentionally after task generation/weighting so no source completion
+  // flag or timestamp can leak into the editor, score, or exported .exam file.
+  tasks = tasks.map(task => ({
+    ...task,
+    completed: false,
+    completedAt: undefined,
+  }));
+
   const cleanData = stripProjectConfigsForExam(projectData);
 
   return {
@@ -487,7 +648,7 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
     isExam: true,
     isCustom: true,
     tasks,
-    durationMinutes: 30,
+    durationMinutes: tasks.length > 150 ? 120 : tasks.length > 100 ? 90 : tasks.length > 50 ? 60 : 30,
     difficulty: 'intermediate',
     data: cleanData as unknown as import('./exampleProjects').ExampleProject['data']
   };
@@ -510,7 +671,9 @@ export function stripProjectConfigsForExam(projectData: ProjectData): ProjectDat
     delete record.ipv6Gateway;
     delete record.ipv6Auto;
     delete record.dhcp;
+    delete record.ipConfigMode;
     delete record.vlan;
+    delete record.services;
     delete record.state;
     return record as unknown as ProjectDevice;
   });
@@ -527,7 +690,9 @@ export function stripProjectConfigsForExam(projectData: ProjectData): ProjectDat
         delete record.ipv6Gateway;
         delete record.ipv6Auto;
         delete record.dhcp;
+        delete record.ipConfigMode;
         delete record.vlan;
+        delete record.services;
         delete record.state;
         return record as unknown as ProjectDevice;
       })

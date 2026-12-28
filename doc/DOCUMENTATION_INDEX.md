@@ -1,13 +1,13 @@
 # 📚 Dokümantasyon İndeksi
 
-Bu indeks, Network Simulator projesinin tüm dokümantasyon dosyalarını ve içeriklerini listeler.
+Bu indeks, Network Simulator projesinin tüm dokümantasyon dosyalarını ve içeriklerini listeler. Güncel sürüm: **v7.8.0**.
 
 ---
 
 ## 📖 Dokümantasyon Dosyaları
 
 ### 🚀 [training/ProjeOzellikleri.md](training/ProjeOzellikleri.md)
-**Amaç**: Sürüm Özellikleri, Çift Dilli Senkronizasyon (TR/ENG), Açık/Koyu Tema Kontrastı, Mobil/Responsive Uyumluluk & Ağ Simülasyonu (v7.6.0)  
+**Amaç**: Sürüm Özellikleri, projeden sınava tam işlev aktarımı, güvenilir proje kaydı, Çift Dilli Senkronizasyon (TR/ENG), Açık/Koyu Tema Kontrastı, Mobil/Responsive Uyumluluk & Ağ Simülasyonu (v7.8.0)
 **Okuma Süresi**: 15 dakika  
 **İçerik**:
 - Otomatik Topoloji Üretimi & Canlı Sanal İmleç Simülasyon Motoru (`usePageTopologyActions.ts`, `VirtualCursorOverlay.tsx`)
@@ -26,6 +26,13 @@ Bu indeks, Network Simulator projesinin tüm dokümantasyon dosyalarını ve iç
 - L2 Broadcast Storm & Fırtına Kontrol Motoru (`stormControlEngine.ts`)
 - BGP 13 Adımlı Yol Seçim Karar Nedeni Açıklayıcısı (`bgpBestPathExplainer.ts`)
 - Katman 4 Stateful Connection Tracking & SPI Tablosu (`conntrackEngine.ts`)
+- Projeden sınava PC servisleri, VLAN/trunk, SSH/Telnet, parola güvenliği ve IP alma modu aktarımı (`examGenerator.ts`)
+- Sınavın 0/100 başlangıç durumu ve tamamlanma işaretlerinin temizlenmesi (`examGenerator.ts`)
+- JSON kayıtlarında undo/geçici geçmiş büyümesinin önlenmesi ve not geometri kalıcılığı (`useProjectExport.ts`, `useLoadProjectData.ts`)
+
+### 🆕 v7.8.0 Sürüm Notları
+
+Detaylı değişiklik listesi için [sürüm geçmişindeki v7.8.0 bölümüne](history.md#v780--2026-12-28) bakın.
 
 ---
 

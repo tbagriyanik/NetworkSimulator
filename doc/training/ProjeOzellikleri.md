@@ -1,4 +1,14 @@
 
+## Projeden Sınava Tam İşlev Aktarımı, Güvenilir Kayıt & Öğretmen Paneli (2026-12-28 - v7.8.0)
+
+| Özellik | Güncel kapsam ve sınır |
+|---|---|
+| **JSON → Exam dönüşümü (`examGenerator.ts`)** | PC DNS/HTTP/DHCP/FTP/mail/NTP/Syslog servisleri, VLAN ve VLAN adları, trunk native/allowed VLAN ayarları, doğru IP atamaları, statik/DHCP IP alma modu, SSH/Telnet, enable parolaları, parola şifreleme ve `running-config` komutları sınav adımlarına dönüştürülür. |
+| **Sınav puanlama başlangıcı** | Üretilen sınav her zaman `0/100` ile başlar; kaynak projedeki tamamlanmış adımlar tamamlanmış olarak aktarılmaz. Öğrenci, örneğin **PC-1 IP Alma Modu** adımında DHCP seçerek puan kazanır. |
+| **Proje kayıt kalıcılığı (`useProjectExport.ts`, `useLoadProjectData.ts`)** | Undo geçmişinin her kayıtta JSON’a eklenerek dosyayı büyütmesi engellenir. Geçici çıktı/geçmiş listeleri sınırlandırılır; canvas notlarının konum ve boyut değerleri yeniden açılışta aynen korunur. |
+| **Öğretmen modu (`ExamEditorPanel.tsx`, `TaskCard.tsx`)** | Sınav düzenleyici içeriği dar panellerde yatay taşma yapmadan panel genişliğine uyum sağlar. |
+| **Kararlılık doğrulaması** | TypeScript, üretim build’i, lint, 250 test dosyası/2300 test ve performans testleri başarıyla çalıştırılmıştır. |
+
 ## Çift Dilli Senkronizasyon (TR/ENG), Açık/Koyu Tema Kontrastı, Adım Adım Simülasyon Kontrolleri & Mobil/Responsive Uyumluluk (2026-10-08 - v7.6.0)
 
 | Özellik | Güncel kapsam ve sınır |

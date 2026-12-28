@@ -65,17 +65,22 @@ export function useProjectAutosave({
         // Filter out PC/IoT device states - they don't need SwitchState with ports
         devices: Array.from(deviceStates.entries())
           .filter(([id]) => !excludedDeviceIds.has(id))
-          .map(([id, state]) => ({ id, state })),
+          .map(([id, state]) => ({
+            id,
+            // Command history is diagnostic/session data. Keep the recent tail
+            // so autosave cannot grow without bound during long CLI sessions.
+            state: { ...state, commandHistory: state.commandHistory.slice(-50) }
+          })),
         // Filter out entries with empty/invalid IDs
         deviceOutputs: Array.from(deviceOutputs.entries())
           .filter(([id]) => id && id.trim() !== '')
-          .map(([id, outputs]) => ({ id, outputs })),
+          .map(([id, outputs]) => ({ id, outputs: outputs.slice(-100) })),
         pcOutputs: Array.from(pcOutputs.entries())
           .filter(([id]) => id && id.trim() !== '')
-          .map(([id, outputs]) => ({ id, outputs })),
+          .map(([id, outputs]) => ({ id, outputs: outputs.slice(-100) })),
         pcHistories: Array.from(pcHistories.entries())
           .filter(([id]) => id && id.trim() !== '')
-          .map(([id, history]) => ({ id, history })),
+          .map(([id, history]) => ({ id, history: history.slice(-50) })),
         topology: {
           // Filter out devices with empty/invalid IDs
           devices: topologyDevices.filter(d => d.id && d.id.trim() !== ''),

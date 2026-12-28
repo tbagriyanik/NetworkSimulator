@@ -108,22 +108,22 @@ export function ExamEditorPanel({
   return (
     <div
       className={cn(
-        "fixed inset-y-0 right-0 w-full sm:w-[500px] md:w-[550px] lg:w-[600px] max-w-[100vw] z-[100] shadow-2xl flex flex-col transition-all duration-300 transform liquid-glass-light",
+        "fixed inset-y-0 right-0 box-border w-full sm:w-[500px] md:w-[550px] lg:w-[600px] max-w-[100vw] min-w-0 overflow-hidden z-[100] shadow-2xl flex flex-col transition-all duration-300 transform liquid-glass-light",
         isOpen ? "translate-x-0" : "translate-x-full",
         isDark ? "border-l border-success-500/30" : "border-l border-success-500"
       )}
     >
       {/* Header */}
       <div className={cn(
-        "p-4 border-b flex items-center justify-between",
+        "shrink-0 min-w-0 p-4 border-b flex items-center justify-between",
         isDark ? "bg-secondary-950/50 border-success-500/30" : "bg-secondary-50 border-success-500/50"
       )}>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <div className="p-2 bg-purple-500/10 rounded-lg">
             <Shield className="w-5 h-5 text-purple-500" />
           </div>
-          <div>
-            <h2 className="text-lg font-bold tracking-tight">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold tracking-tight truncate">
               {isTr ? 'Sınav Düzenleyici' : 'Exam Editor'}
             </h2>
             <p className="text-[10px] font-medium opacity-60 tracking-wider">
@@ -138,8 +138,8 @@ export function ExamEditorPanel({
         </TooltipWrapper>
       </div>
 
-      <ScrollArea className="flex-1 min-h-0">
-        <div className="p-4 space-y-6 pb-32">
+      <ScrollArea className="min-w-0 w-full flex-1 min-h-0 overflow-x-hidden [&_[data-radix-scroll-area-viewport]>div]:!block [&_[data-radix-scroll-area-viewport]>div]:!min-w-0 [&_[data-radix-scroll-area-viewport]>div]:w-full">
+        <div className="box-border min-w-0 w-full max-w-full p-4 space-y-6 pb-32 overflow-x-hidden">
           {/* Exam Details */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">

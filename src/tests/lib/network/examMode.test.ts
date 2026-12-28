@@ -217,7 +217,7 @@ describe('generateExamFromProject', () => {
     const exam = generateExamFromProject(projectData as unknown as ProjectData, 'en');
 
     // Security tasks
-    expect(exam.tasks.some(t => t.checkParams?.commandPattern === 'enable secret')).toBe(true);
+    expect(exam.tasks.some(t => t.checkParams?.commandPattern === 'enable secret class')).toBe(true);
     expect(exam.tasks.some(t => t.checkParams?.commandPattern === 'line con 0')).toBe(true);
     expect(exam.tasks.some(t => t.checkParams?.commandPattern === 'line vty')).toBe(true);
     expect(exam.tasks.some(t => t.checkParams?.commandPattern === 'service password-encryption')).toBe(true);
