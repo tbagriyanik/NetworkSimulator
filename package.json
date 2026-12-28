@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "node --no-warnings=ExperimentalWarning node_modules/next/dist/bin/next dev -p 3000",
     "build": "next build",
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "preview:cloudflare": "opennextjs-cloudflare preview",
+    "deploy:cloudflare": "opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "oxlint",
     "test": "vitest run",
@@ -41,6 +44,7 @@
   },
   "devDependencies": {
     "@csstools/css-calc": "^3.4.3",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@tauri-apps/cli": "~2.12.1",
     "@testing-library/dom": "^10.4.0",
@@ -56,7 +60,8 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "nanoid": ">=3.3.18",
