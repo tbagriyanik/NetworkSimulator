@@ -12,10 +12,12 @@ import {
   GraduationCap,
   Settings,
   AlertTriangle,
-  Download
+  Download,
+  X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ExamProject } from '@/lib/network/examMode';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks/use-breakpoint';
@@ -78,6 +80,7 @@ export function ExamModePanel({
 
   const [isChecklistExpanded, setIsChecklistExpanded] = useState(true);
   const [taskFilter, setTaskFilter] = useState<'all' | 'completed' | 'pending'>('all');
+  const [taskSearchQuery, setTaskSearchQuery] = useState('');
   const [position, setPosition] = useState({ x: 0, y: 80 });
 
   // Elapsed time since exam started
@@ -278,6 +281,13 @@ export function ExamModePanel({
     if (taskFilter === 'completed') return !!task.completed;
     if (taskFilter === 'pending') return !task.completed;
     return true;
+  }).filter((task) => {
+    const q = taskSearchQuery.toLowerCase();
+    if (!q) return true;
+    return (
+      task.title[language]?.toLowerCase().includes(q) ||
+      task.description[language]?.toLowerCase().includes(q)
+    );
   });
   const isOverTime = timeLeft !== null && timeLeft <= 0;
 
@@ -421,6 +431,26 @@ export function ExamModePanel({
             </button>
             {isChecklistExpanded && (
               <div className="p-3 space-y-2">
+                {/* Task Search */}
+                <div className="relative w-full">
+                  <Input
+                    type="search"
+                    value={taskSearchQuery}
+                    onChange={(e) => setTaskSearchQuery(e.target.value)}
+                    placeholder={language === 'tr' ? 'Görevlerde ara...' : 'Search tasks...'}
+                    className="h-8 pl-3 pr-3 text-xs"
+                  />
+                  {taskSearchQuery && (
+                    <button
+                      onClick={() => setTaskSearchQuery('')}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-primary-600 hover:text-primary-700"
+                      aria-label={language === 'tr' ? 'Temizle' : 'Clear'}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-secondary-100 dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700">
                   {([
                     { key: 'all', label: language === 'tr' ? 'Tümü' : 'All', count: project.tasks.length },

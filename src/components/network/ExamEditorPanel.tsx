@@ -5,7 +5,7 @@ import {
   X, Plus, Save, Scale, Shield,
   AlertCircle,
   Settings, Target,
-  FileText
+  FileText, Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,6 +67,7 @@ export function ExamEditorPanel({
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [touchDragInfo, setTouchDragInfo] = useState<{ id: string; startIndex: number; currentIndex: number } | null>(null);
+  const [taskSearchQuery, setTaskSearchQuery] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -83,6 +84,19 @@ export function ExamEditorPanel({
 
   const isTr = language === 'tr';
   const totalWeight = activeExam.tasks.reduce((sum, t) => sum + (t.weight || 0), 0);
+
+  const filteredTasks = activeExam.tasks.filter((task) => {
+    const q = taskSearchQuery.toLowerCase();
+    if (!q) return true;
+    return (
+      task.title.tr.toLowerCase().includes(q) ||
+      task.title.en.toLowerCase().includes(q) ||
+      task.description.tr.toLowerCase().includes(q) ||
+      task.description.en.toLowerCase().includes(q) ||
+      (task.checkParams?.commandPattern || '').toLowerCase().includes(q) ||
+      (task.checkParams?.configKey || '').toLowerCase().includes(q)
+    );
+  });
 
   const topologyDevices: TopologyDevice[] =
     (projectData as { topology?: { devices?: { id: string; name: string; type: string; ports: { id: string; label: string }[] }[] } })?.topology?.devices?.map((d) => ({
@@ -241,6 +255,28 @@ export function ExamEditorPanel({
               </div>
             </div>
 
+            {/* Task Search */}
+            <div className="relative w-full max-w-xs">
+              <Input
+                type="search"
+                value={taskSearchQuery}
+                onChange={(e) => setTaskSearchQuery(e.target.value)}
+                placeholder={isTr ? 'Görevlerde ara...' : 'Search tasks...'}
+                className="h-8 pl-3 pr-3 text-xs"
+              />
+              {taskSearchQuery && (
+                                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0 text-primary-600 hover:text-primary-700"
+                  onClick={() => setTaskSearchQuery('')}
+                  aria-label={isTr ? 'Temizle' : 'Clear'}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
+
             {activeExam.tasks.length === 0 ? (
               <div className={cn(
                 "p-8 border-2 border-dashed rounded-xl flex flex-col items-center justify-center text-center",
@@ -256,7 +292,20 @@ export function ExamEditorPanel({
               </div>
             ) : (
               <div className="space-y-3">
-                {activeExam.tasks.map((task, index) => (
+                {taskSearchQuery && filteredTasks.length === 0 ? (
+                  <div className={cn(
+                    "p-8 border-2 border-dashed rounded-xl flex flex-col items-center justify-center text-center",
+                    isDark ? "border-secondary-800 bg-secondary-900/50" : "border-secondary-100 bg-secondary-50/50"
+                  )}>
+                    <Search className="w-8 h-8 opacity-20 mb-2" />
+                    <p className="text-xs font-medium opacity-40">
+                      {isTr ? 'Eşleşen görev bulunamadı.' : 'No matching tasks found.'}
+                    </p>
+                    <Button variant="link" size="sm" className="mt-2 text-purple-500" onClick={() => setTaskSearchQuery('')}>
+                      {isTr ? 'Aramayı temizle' : 'Clear search'}
+                    </Button>
+                  </div>
+                ) : filteredTasks.map((task, index) => (
                   <TaskCard
                     key={task.id}
                     task={task}
