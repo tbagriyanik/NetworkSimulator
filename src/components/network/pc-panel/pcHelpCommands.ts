@@ -74,8 +74,8 @@ export function handlePcHelpCommand(
     emit('output', `${targetSubCmd}\n  ${helpDict[targetSubCmd]}`);
   } else {
     const header = isTR
-      ? `Windows Command Prompt Simülatörü [Sürüm 10.0.19045.3803]\nDesteklenen komutlar ve açıklamaları:\n`
-      : `Windows Command Prompt Simulator [Version 10.0.19045.3803]\nSupported commands and descriptions:\n`;
+      ? `Komut İstemi Simülatörü [Sürüm 10.0.19045.3803]\nDesteklenen komutlar ve açıklamaları:\n`
+      : `Command Prompt Simulator [Version 10.0.19045.3803]\nSupported commands and descriptions:\n`;
     const lines = Object.entries(helpDict).map(([k, v]) => `  ${k.padEnd(16)} ${v}`);
     emit('output', header + lines.join('\n'));
   }
