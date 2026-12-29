@@ -5,9 +5,10 @@ import { routingSwitchPatterns } from './routingSwitchPatterns';
 import { routingCorePatterns } from './routingCorePatterns';
 import { routingServicesPatterns } from './routingServicesPatterns';
 
-export const routingPatterns: Record<string, CommandPattern> = {
-  ...routingCorePatterns,
-  ...routingServicesPatterns,
-  ...routingProtocolsPatterns,
-  ...routingSwitchPatterns,
-};
+export const routingPatterns: Record<string, CommandPattern> = Object.assign(
+  {},
+  routingCorePatterns,
+  routingServicesPatterns,
+  routingProtocolsPatterns,
+  routingSwitchPatterns,
+);

@@ -8,9 +8,11 @@ let currentSeed: number | null = null;
 const defaultGraphicsModules = createPythonGraphicsApi('default');
 const defaultNetworkModules = createPythonNetworkApi();
 
-export const PYTHON_MODULES: Record<string, Record<string, unknown>> = {
-  ...defaultGraphicsModules,
-  ...defaultNetworkModules,
+export const PYTHON_MODULES: Record<string, Record<string, unknown>> = Object.assign(
+  {},
+  defaultGraphicsModules,
+  defaultNetworkModules,
+  {
   random: {
     seed: (s?: unknown) => {
       if (s !== undefined && s !== null) {
@@ -530,4 +532,5 @@ export const PYTHON_MODULES: Record<string, Record<string, unknown>> = {
     sleep: () => null,
     ctime: () => new Date().toUTCString(),
   },
-};
+  },
+);

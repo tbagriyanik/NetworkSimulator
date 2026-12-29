@@ -152,11 +152,41 @@ export function PageDialogs({
           open={showOnboarding}
           t={t}
           isDark={isDark}
+          language={language}
           onboardingStep={onboardingStep}
           onboardingSteps={onboardingSteps}
           closeOnboardingForever={closeOnboardingForever}
           prevOnboarding={prevOnboarding}
           nextOnboarding={nextOnboarding}
+          onQuickStart={closeOnboardingForever}
+          onSelectLab={() => {
+            closeOnboardingForever();
+            setProjectPickerTab('all');
+            setShowProjectPicker(true);
+          }}
+          onGenerateTopology={() => {
+            closeOnboardingForever();
+            setIsGeneratorOpen(true);
+          }}
+          onStartExam={() => {
+            closeOnboardingForever();
+            setProjectPickerTab('exam');
+            setShowProjectPicker(true);
+          }}
+          onOpenProject={() => {
+            closeOnboardingForever();
+            fileInputRef.current?.click();
+          }}
+          onStartGuidedLab={() => {
+            closeOnboardingForever();
+            const firstGuided = getAvailableProjects(language)[0];
+            if (firstGuided) {
+              handleStartGuidedProject(firstGuided);
+            } else {
+              setProjectPickerTab('guided');
+              setShowProjectPicker(true);
+            }
+          }}
         />
       )}
     </>

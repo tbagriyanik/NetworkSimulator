@@ -25,6 +25,7 @@ import { PanelHeader } from './guidedMode/PanelHeader';
 import { CurrentStepPanel } from './guidedMode/CurrentStepPanel';
 import { QuizModal } from './guidedMode/QuizModal';
 import { StepsList } from './guidedMode/StepsList';
+import { ScenarioOverview } from './guidedMode/ScenarioOverview';
 import { formatElapsed, getDifficultyText } from './guidedMode/guidedUtils';
 
 interface GuidedModePanelProps {
@@ -414,6 +415,8 @@ export function GuidedModePanel({
           )}
         </div>
 
+        <ScenarioOverview project={project} language={language} />
+
         {/* Current Step Highlight */}
         {currentStep && !currentStep.completed && (
           <CurrentStepPanel
@@ -468,7 +471,7 @@ export function GuidedModePanel({
           />
         </div>
 
-        <ScrollArea className="flex-1 overflow-y-auto guided-steps-scrollbar">
+        <ScrollArea className="flex-1 min-h-0 overflow-y-auto overscroll-contain guided-steps-scrollbar">
           <StepsList
             project={project}
             currentStepIndex={currentStepIndex}

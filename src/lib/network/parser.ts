@@ -20,14 +20,15 @@ import { systemPatterns } from './parser/systemPatterns';
 export type { CommandPattern };
 
 // Desteklenen komutlar ve pattern'leri — alt modüllerden birleştirilir
-export const commandPatterns: Record<string, CommandPattern> = {
-  ...modePatterns,
-  ...routingPatterns,
-  ...interfacePatterns,
-  ...lineVlanPatterns,
-  ...showPatterns,
-  ...systemPatterns,
-};
+export const commandPatterns: Record<string, CommandPattern> = Object.assign(
+  {},
+  modePatterns,
+  routingPatterns,
+  interfacePatterns,
+  lineVlanPatterns,
+  showPatterns,
+  systemPatterns,
+);
 
 
 // BOLT: Pre-sorted static command aliases to avoid sorting a massive 1342-element dictionary on every alias resolution.
