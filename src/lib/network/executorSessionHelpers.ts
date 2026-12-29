@@ -765,10 +765,7 @@ function handleSetupDialogInput(state: SwitchState, input: string, language: 'tr
       return {
         success: true,
         output: '\n[OK]\nBuilding configuration...\n[OK]\n',
-        newState: {
-          ...updatedState,
-          setupDialog: undefined
-        }
+        newState: updatedState
       };
     }
 
