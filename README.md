@@ -10,7 +10,7 @@
 
 A comprehensive, client-side, browser-based network simulator for learning switching, routing, wireless, security, IoT, CLI terminal workflows.
 
-**Live App:** [tuzlanet.netlify.app](https://tuzlanet.netlify.app)
+**Live App:** [network-simulator](https://network-simulator.tbagriyanik.workers.dev/)
 
 ### Demo & Videos / Tanıtım Videoları
 - 📺 **Tanıtım 3:** [https://youtu.be/w9XYxws-thw](https://youtu.be/w9XYxws-thw)
@@ -64,6 +64,8 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 - **💾 Güvenilir proje kaydı:** Undo geçmişi JSON’a tekrar tekrar gömülmez; otomatik kayıtta geçici çıktı/geçmiş listeleri sınırlandırılır. Notların konumu ve boyutu yeniden açıldığında tam olarak korunur.
 - **👩‍🏫 Öğretmen modu düzeni:** Sınav düzenleyici dar panellerde yatay taşma yapmadan içerik alanına sığar.
 - **✅ Stabilite doğrulaması:** TypeScript, üretim build’i, lint, 250 test dosyası/2300 test ve performans testleri başarıyla doğrulandı.
+
+### Temel Yetenekler / Core Capabilities
 
 - **🎬 Otomatik Topoloji Üretimi & Canlı Sanal İmleç Simülasyonu:** Hazır ve dinamik ağ topolojilerinin tuval üzerinde adım adım, insansı hızda sanal imleç hareketiyle kurulması; üst araç çubuğundan cihaz ve kablo türü (`straight`, `crossover`, `console`, `serial`, `fiber`) seçimi; cihaz pencereleri açılarak IP konfigürasyonu, PC Komut İstemi (`ping`) ve Switch/Router konsollarında (`enable`, `configure terminal`, `interface`, `ip address`, `no shutdown`, `vlan`) kelime kelime yazılan CLI komutlarının gerçek zamanlı yürütülmesi ve canlı Timeline History kaydı.
 - **🧪 Kurumsal CLI Regresyon Matrisi & Sorun Giderme (Troubleshooting) Modu:** CLI `no` komutları (`no shutdown`, `no ip address`, `no ip route`, `no access-group`, `no switchport access vlan` vb.) için uçtan uca E2E test matrisi, bozuk topoloji üretimi ile etkileşimli arıza enjeksiyonu (`wrongVlan`, `wrongGateway`, `shutdownPort`, `aclDeny`, `brokenTrunk`, `ospfIssue`, `natIssue`, `stpIssue`), hop-by-hop paket yolculuğu (ARP, VLAN, Routing, ACL, NAT, TTL) ve RFC uyumlu paket düşme nedenleri kaydı.

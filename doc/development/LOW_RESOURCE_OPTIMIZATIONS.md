@@ -58,7 +58,7 @@ Reduce CPU usage from ~20% to 3-5% and RAM usage from 1GB to 250-400MB for deskt
 - Memory usage monitoring utilities
 
 **Files Created:**
-- `src/lib/performance/memoryCleanup.ts`
+- `src/lib/performance/memoryCleanup.ts` *(v7.9.0 temizliğinde kaldırıldı)*
 
 ### 5. **Low-Resource Build Pipeline**
 **Problem:** Standard build process not optimized for low-resource systems.
@@ -134,7 +134,7 @@ import {
   registerInterval, 
   registerEventListener,
   cleanupAllResources 
-} from '@/lib/performance/memoryCleanup';
+// Not: memoryCleanup.ts v7.9.0 temizliğinde kaldırılmıştır.
 
 // Register resources
 const timer = setTimeout(() => {}, 1000);

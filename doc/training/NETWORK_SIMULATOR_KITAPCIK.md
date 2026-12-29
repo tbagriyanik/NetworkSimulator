@@ -1,6 +1,6 @@
 # 🌐 Network Simulator - Kapsamlı Kullanım Kılavuzu ve Eğitim Kitapçığı
 
-![Simulator Logo](https://tuzlanet.netlify.app/app.png)
+![Simulator Logo](https://network-simulator.tbagriyanik.workers.dev/app.png)
 
 ## 📘 İçindekiler
 1. [Network Simulator (Özellikler ve Yenilikler)](#network-simulator)
@@ -17,7 +17,7 @@
 
 A browser-based network simulator for learning switching, routing, wireless, IoT, CLI, and exam workflows.
 
-**Live app:** [tuzlanet.netlify.app](https://tuzlanet.netlify.app)
+**Live app:** [tuzlanet.netlify.app](https://network-simulator.tbagriyanik.workers.dev)
 
 ## Güncel Ana Belge Notu
 
@@ -394,7 +394,7 @@ src/
 
 ## Tech Stack / Teknoloji
 
-Next.js 16.3.2, React 19.2.8, TypeScript 7.0.2, Tailwind CSS 4.3.3, Radix UI, Zustand 5.0
+Next.js 16.5.1, React 19.3.0, TypeScript 7.0.2, Tailwind CSS 4.3.3, Radix UI, Zustand 5.0
 
 ## License / Lisans
 

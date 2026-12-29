@@ -4,5 +4,5 @@ Interactive web-based network simulator for learning network configuration.
 
 ## Links
 
-- [Home](https://tuzlanet.netlify.app/)
+- [Home](https://network-simulator.tbagriyanik.workers.dev/)
 - [Documentation](https://github.com/tbagriyanik/networksimulator/tree/main/doc)

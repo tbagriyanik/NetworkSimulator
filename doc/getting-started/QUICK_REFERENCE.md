@@ -299,7 +299,7 @@ if (error) {
 ## 🎓 Öğrenme Kaynakları
 
 - **Detaylı Rehber**: `ERROR_HANDLING_GUIDE.md`
-- **Entegrasyon Rehberi**: `INTEGRATION_GUIDE.md`
+- **Hata Kontrol & Entegrasyon Rehberi**: `doc/development/ERROR_HANDLING_GUIDE.md`
 - **Detaylı Eğitim**: `training/NETWORK_SIMULATOR_KITAPCIK.md` (Kapsamlı Eğitim Kitapçığı)
 
 ---

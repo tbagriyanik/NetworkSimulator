@@ -63,7 +63,7 @@ terminali dahil olmak üzere zengin bir ağ laboratuvarı ortamı sunar.
 
 5. RESMİ BAĞLANTILAR VE DESTEK
 --------------------------------------------------------------------------------
-Canlı Web Sürümü    : https://tuzlanet.netlify.app
+Canlı Web Sürümü    : https://network-simulator.tbagriyanik.workers.dev
 GitHub Kaynak Kodu  : https://github.com/tbagriyanik/NetworkSimulator
 Eğitim Dokümantasyonu: Uygulama içindeki "Rehber" ve "Kitapçık" menüleri
 
