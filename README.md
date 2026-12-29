@@ -86,7 +86,7 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 | Metrik / Metric | Değer / Value |
 | --- | --- |
 | Version / Sürüm | 7.9.0 |
-| Total Lines / Toplam Satır (`src/`) | ~254,339 |
+| Total Lines / Toplam Satır (`src/`) | ~254,336 |
 | Source Files / Kaynak Dosya | 1189 |
 | Test Files / Test Dosyaları | 251 |
 | Tests / Testler | 2250 |
