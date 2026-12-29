@@ -11,7 +11,6 @@ export {
   PySuper,
   PyGenerator,
   getPyTypeValue,
-  getPythonType,
 } from './python/pcPythonTypes';
 
 export {

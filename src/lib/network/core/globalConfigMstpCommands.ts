@@ -1,7 +1,7 @@
 import { cliModeError } from './cliErrors';
 import type { SwitchState, CommandResult } from '../types';
 
-export function parseVlanRange(rangeStr: string): number[] {
+function parseVlanRange(rangeStr: string): number[] {
   const vlans: number[] = [];
   const parts = rangeStr.split(',');
   parts.forEach(part => {

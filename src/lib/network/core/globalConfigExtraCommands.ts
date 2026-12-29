@@ -92,7 +92,6 @@ export {
 } from './globalConfigAaaCommands';
 
 export {
-  parseVlanRange,
   cmdMstName,
   cmdMstRevision,
   cmdMstInstance,

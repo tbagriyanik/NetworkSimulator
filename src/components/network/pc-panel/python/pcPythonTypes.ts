@@ -385,24 +385,3 @@ export function getPyTypeValue(val: unknown): PyType {
   return new PyType(typeof val);
 }
 
-export function getPythonType(val: unknown): string {
-  if (val === null || val === undefined) return "<class 'NoneType'>";
-  if (val instanceof PyInstance) return `<class '${val.pyClass.name}'>`;
-  if (val instanceof PyClass) return "<class 'type'>";
-  if (val instanceof PyGenerator) return "<class 'generator'>";
-  if (val instanceof PyComplex) return "<class 'complex'>";
-  if (val instanceof PyFile) return "<class '_io.TextIOWrapper'>";
-  if (typeof val === 'boolean') return "<class 'bool'>";
-  if (typeof val === 'number') {
-    return Number.isInteger(val) ? "<class 'int'>" : "<class 'float'>";
-  }
-  if (typeof val === 'string') return "<class 'str'>";
-  if (Array.isArray(val)) return isPyTuple(val) ? "<class 'tuple'>" : "<class 'list'>";
-  if (typeof val === 'object') {
-    const obj = val as Record<string, unknown>;
-    if (obj.__name__ && typeof obj.__name__ === 'string') return `<class '${obj.__name__}'>`;
-    if (obj.constructor && obj.constructor.name && obj.constructor.name !== 'Object') return `<class '${obj.constructor.name}'>`;
-    return "<class 'dict'>";
-  }
-  return `<class '${typeof val}'>`;
-}

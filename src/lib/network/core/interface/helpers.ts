@@ -44,7 +44,7 @@ export function isValidIP(ip: string): boolean {
   return true;
 }
 
-export function ipToNumber(ip: string): number {
+function ipToNumber(ip: string): number {
   const parts = ip.split('.').map(Number);
   return (((parts[0] << 24) >>> 0) + ((parts[1] << 16) >>> 0) + ((parts[2] << 8) >>> 0) + (parts[3] >>> 0)) >>> 0;
 }

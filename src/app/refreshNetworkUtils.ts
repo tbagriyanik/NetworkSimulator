@@ -1,4 +1,4 @@
-﻿import type { SwitchState } from '@/lib/network/types';
+import type { SwitchState } from '@/lib/network/types';
 import { lineAllowsProtocol } from '@/lib/network/core/lineCommands';
 import type { CanvasDevice, CanvasConnection } from '@/components/network/NetworkTopology/types/networkTopology.types';
 import { REFRESH_DEVICE_TYPE_ORDER, type RefreshDeviceSummary } from '@/components/network/LiveDeviceList';
@@ -17,7 +17,7 @@ export const normalizeWifiMode = (mode: string | undefined): 'ap' | 'client' | '
 export const hasValidIp = (ip: string | undefined): boolean =>
   !!ip && ip !== '0.0.0.0' && ip !== '169.254.0.0';
 
-export const ipToNumber = (ip: string): number | null => {
+const ipToNumber = (ip: string): number | null => {
   const parts = ip.split('.').map((p) => Number(p));
   if (parts.length !== 4 || parts.some((p) => Number.isNaN(p) || p < 0 || p > 255)) return null;
   return ((parts[0] << 24) >>> 0) + ((parts[1] << 16) >>> 0) + ((parts[2] << 8) >>> 0) + (parts[3] >>> 0);

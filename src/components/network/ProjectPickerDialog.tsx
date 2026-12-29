@@ -11,6 +11,7 @@ import type { GuidedProject } from '@/lib/network/guidedMode';
 import type { ExamProject } from '@/lib/network/examMode';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
+import { ExamWizard } from './examEditor/ExamWizard';
 
 interface ProjectPickerDialogProps {
   open: boolean;
@@ -38,7 +39,7 @@ interface ProjectPickerDialogProps {
   setPan: (pan: { x: number; y: number }) => void;
   closeProjectPicker: () => void;
   onOpenFile: () => void;
-  onConvertProjectToExam: (projectData: unknown) => void;
+  onExamWizardFinish: (exam: ExamProject) => void;
 }
 
 export function ProjectPickerDialog({
@@ -52,12 +53,14 @@ export function ProjectPickerDialog({
   setZoom, setPan,
   closeProjectPicker,
   onOpenFile,
-  onConvertProjectToExam,
+  onExamWizardFinish,
 }: ProjectPickerDialogProps) {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const convertInputRef = useRef<HTMLInputElement>(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardProjectData, setWizardProjectData] = useState<unknown>(null);
   const focusSearchInput = useCallback(() => {
     window.setTimeout(() => searchInputRef.current?.focus(), 0);
   }, []);
@@ -181,7 +184,17 @@ export function ProjectPickerDialog({
   }, [open, visibleProjectIds, selectedProjectId]);
 
   return (
-    <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if (!open) setProjectSearchQuery(''); }}>
+    <>
+      {wizardOpen ? (
+        <ExamWizard
+          projectData={wizardProjectData}
+          language={language}
+          isOpen
+          onClose={() => { setWizardOpen(false); setWizardProjectData(null); }}
+          onFinish={onExamWizardFinish}
+        />
+      ) : (
+        <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if (!open) setProjectSearchQuery(''); }}>
       <DialogContent className={`${isDark ? 'bg-secondary-900 border-success-500/30' : 'bg-white border-success-500'} sm:max-w-2xl md:max-w-3xl w-[98vw] max-w-[1400px] h-[90vh] md:h-[95vh] max-h-[90vh] md:max-h-[1000px] p-0 overflow-hidden flex flex-col shadow-2xl rounded-none md:rounded-3xl liquid-glass-light`}>
         <div className='flex flex-col flex-1 overflow-hidden h-full max-w-full'>
           <div className='p-0 pb-2 md:pb-3 space-y-2.5'>
@@ -243,8 +256,8 @@ export function ProjectPickerDialog({
                     reader.onload = (event) => {
                       try {
                         const projectData = JSON.parse(event.target?.result as string);
-                        closeProjectPicker();
-                        onConvertProjectToExam(projectData);
+                        setWizardProjectData(projectData);
+                        setWizardOpen(true);
                       } catch (err) {
                         logger.error('Failed to parse project data for conversion', err);
                       }
@@ -705,5 +718,7 @@ export function ProjectPickerDialog({
         </div>
       </DialogContent>
     </Dialog>
+      )}
+    </>
   );
 }

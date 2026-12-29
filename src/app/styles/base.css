@@ -205,5 +205,26 @@ textarea {
   a,
   [role="button"]:not(:disabled) {
     cursor: pointer !important;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent accidental pull-to-refresh on mobile while panning/interacting */
+  body {
+    overscroll-behavior-y: contain;
+  }
+
+  /* Mobile touch UX: prevent iOS auto-zoom on input focus & improve tap ergonomics */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+      min-height: 36px;
+    }
   }
 }

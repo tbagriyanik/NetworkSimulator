@@ -25,6 +25,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 
 import { useGuidedMode } from '@/hooks/useGuidedMode';
 import { useExamMode } from '@/hooks/useExamMode';
+import type { ExamProject } from '@/lib/network/examMode';
 import { useMultiWindowStore } from '@/hooks/useMultiWindowStore';
 import { useWindowStore } from '@/hooks/useWindowStore';
 
@@ -666,12 +667,17 @@ export function usePageController({ initialProjectId }: { initialProjectId?: str
   });
 
   const {
-    applyExampleProjectAsTemplate, applyExampleProject, startExamFromCatalog, handleConvertProjectToExam, handleStartGuidedProject,
+    applyExampleProjectAsTemplate, applyExampleProject, startExamFromCatalog, handleConvertProjectToExam,
+    startExamFromExamProject, startExamFromWizard, handleStartGuidedProject,
   } = useProjectApplication({
     loadProjectData, setShowProjectPicker, setZoom, setPan, setProjectName, setLoadedExampleId, setRefreshNetworkReport,
     closeGuidedMode, closeExam, startExamProject, startGuidedProject, toggleEditor, setIsExamLoadedFromFile, resetWorkspaceUiState,
     resetToEmptyProject, groupedExampleProjects, exampleLevelOrder, projectName, language, toast,
   });
+
+  const handleExamWizardFinish = useCallback((exam: ExamProject) => {
+    startExamFromExamProject(exam);
+  }, [startExamFromExamProject]);
 
   useEffect(() => {
     if (activeGuidedProject) {
@@ -757,6 +763,9 @@ export function usePageController({ initialProjectId }: { initialProjectId?: str
     applyExampleProjectAsTemplate,
     handleStartGuidedProject,
     startExamFromCatalog,
+    startExamFromExamProject,
+    startExamFromWizard,
+    handleExamWizardFinish,
     loadProjectData,
     setZoom,
     setPan,

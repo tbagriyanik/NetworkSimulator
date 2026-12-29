@@ -806,5 +806,19 @@
   "resumeSimulationTooltip": "Resume simulation (Space)",
   "pauseSimulationTooltip": "Pause simulation (Space)",
   "stopSimulationTooltip": "Stop step by step simulation (Esc / Mobile Back)",
-  "simulationStep": "Step"
+  "simulationStep": "Step",
+  "examWizard": "Exam Wizard",
+  "examWizardIntro": "Select exam tasks from a JSON project",
+  "examWizardPc": "PCs",
+  "examWizardSwitch": "Switches (SW)",
+  "examWizardRouter": "Routers",
+  "examWizardTotalTasks": "Total tasks",
+  "examWizardSelected": "selected",
+  "examWizardSelectAll": "Select All",
+  "examWizardSelectNone": "Select None",
+  "examWizardSkipAll": "Skip Wizard, Add All",
+  "examWizardFinish": "Create and Start Exam",
+  "examWizardCancel": "Cancel",
+  "examWizardAllSelected": "all selected",
+  "examWizardCreateExam": "Selected tasks become the exam card."
 }

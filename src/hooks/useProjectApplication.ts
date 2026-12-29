@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 import type { CanvasDevice, CanvasNote } from '@/components/network/NetworkTopology/types/networkTopology.types';
 import type { ExamProject, ProjectData } from '@/lib/network/examMode';
 import { generateExamFromProject } from '@/lib/network/examMode';
+import type { ExamWizardCandidate } from '@/lib/network/examWizardCandidates';
+import { buildExamFromSelection } from '@/lib/network/examWizard';
 import type { GuidedProject } from '@/lib/network/guidedMode';
 import type { ExampleProject } from '@/lib/network/exampleProjects';
 import { createInitialState, createInitialRouterState, createInitialFirewallState, createInitialWLCState } from '@/lib/network/initialState';
@@ -217,25 +219,36 @@ export function useProjectApplication({
     }
   }, [startExamProject, closeGuidedMode, setIsExamLoadedFromFile, resetWorkspaceUiState, resetToEmptyProject, loadProjectData]);
 
-  const handleConvertProjectToExam = useCallback((projectData: unknown) => {
+  const startExamFromExamProject = useCallback((exam: ExamProject) => {
     document.body.style.cursor = 'wait';
     try {
       closeExam();
       closeGuidedMode();
       resetWorkspaceUiState();
       resetToEmptyProject();
-      const generatedExam = generateExamFromProject(projectData as ProjectData, language);
-      startExamProject(generatedExam);
-      loadProjectData(generatedExam.data);
+      startExamProject(exam);
+      if (exam.data) {
+        loadProjectData(exam.data);
+      }
       toggleEditor(true);
       toast({
-        title: language === 'tr' ? 'Proje Dönüştürüldü' : 'Project Converted',
-        description: language === 'tr' ? 'Görevler otomatik olarak çıkarıldı ve Sınav Düzenleyici açıldı.' : 'Tasks were automatically extracted and the Exam Editor was opened.',
+        title: language === 'tr' ? 'Sınav Oluşturuldu' : 'Exam Created',
+        description: language === 'tr' ? 'Sınav kartı hazırlandı ve Sınav Düzenleyici açıldı.' : 'Exam card was prepared and the Exam Editor was opened.',
       });
     } finally {
       document.body.style.cursor = '';
     }
   }, [closeExam, closeGuidedMode, language, startExamProject, loadProjectData, toggleEditor, toast, resetWorkspaceUiState, resetToEmptyProject]);
+
+  const handleConvertProjectToExam = useCallback((projectData: unknown) => {
+    const generatedExam = generateExamFromProject(projectData as ProjectData, language);
+    startExamFromExamProject(generatedExam);
+  }, [generateExamFromProject, language, startExamFromExamProject]);
+
+  const startExamFromWizard = useCallback((projectData: unknown, selectedCandidateIds: string[], allCandidates: ExamWizardCandidate[]) => {
+    const exam = buildExamFromSelection(projectData as ProjectData, selectedCandidateIds, allCandidates, language);
+    startExamFromExamProject(exam);
+  }, [buildExamFromSelection, language, startExamFromExamProject]);
 
   const handleStartGuidedProject = useCallback((project: GuidedProject) => {
     closeExam();
@@ -252,6 +265,8 @@ export function useProjectApplication({
     applyExampleProject,
     startExamFromCatalog,
     handleConvertProjectToExam,
+    startExamFromExamProject,
+    startExamFromWizard,
     handleStartGuidedProject,
   };
 }

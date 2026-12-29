@@ -25,7 +25,6 @@ import {
 } from './pcPythonExecutorCore';
 
 export type { ExceptBranchMeta } from './pcPythonExecutorCore';
-export { exceptionMatches } from './pcPythonExecutorCore';
 
 // ── Shared scope factory ──────────────────────────────────────────────────
 function buildScope(

@@ -1,6 +1,6 @@
 # Network Simulator
 
-![Version](https://img.shields.io/badge/version-7.8.0-blue)
+![Version](https://img.shields.io/badge/version-7.9.0-blue)
 ![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)
@@ -57,7 +57,7 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 
 ## 🚀 Key Features / Öne Çıkan Özellikler
 
-### v7.8.0 — Sınav Kapsamı, Kayıt Kalıcılığı ve Kararlılık
+### v7.9.0 — Sınav Kapsamı, Kayıt Kalıcılığı ve Kararlılık
 
 - **📝 Projeden sınava tam işlev aktarımı:** JSON projelerinden PC servisleri, VLAN/VLAN adları, trunk native/allowed VLAN ayarları, doğru IP atamaları, statik/DHCP IP alma modu, SSH/Telnet, enable parolaları, parola şifreleme ve `running-config` komutları otomatik sınav adımlarına dönüştürülür.
 - **🎯 Gerçekçi sınav başlangıcı:** Oluşturulan sınav 0/100 puanla başlar; kaynak projede tamamlanmış görünen adımlar sınava tamamlanmış olarak taşınmaz. Örneğin “PC-1 IP Alma Modu” adımı DHCP seçilerek puanlanır.
@@ -85,10 +85,10 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 
 | Metrik / Metric | Değer / Value |
 | --- | --- |
-| Version / Sürüm | 7.8.0 |
+| Version / Sürüm | 7.9.0 |
 | Total Lines / Toplam Satır (`src/`) | ~254,016 |
-| Source Files / Kaynak Dosya | 1188 |
-| Test Files / Test Dosyaları | 249 |
+| Source Files / Kaynak Dosya | 1195 |
+| Test Files / Test Dosyaları | 251 |
 | Tests / Testler | 2250 |
 | Documentation Files / Dokümantasyon Dosya | 26 |
 | Example Projects / Örnek Proje | 49 |

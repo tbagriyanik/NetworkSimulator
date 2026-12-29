@@ -57,7 +57,7 @@ export function CanvasToolbar({
   const { preferences } = useUiPreferences();
   return (
     <div
-      className={`fixed ${preferences.showFooter ? 'bottom-[64px]' : 'bottom-[14px]'} right-[12px] max-w-[calc(100vw-24px)] items-center gap-1 px-2 py-1 rounded-xl border ${isDark ? 'bg-secondary-800/90 border-secondary-700/50 shadow-lg' : 'bg-white/95 border-secondary-200/60 shadow-md'
+      className={`fixed ${preferences.showFooter ? 'bottom-[calc(64px+env(safe-area-inset-bottom))]' : 'bottom-[calc(14px+env(safe-area-inset-bottom))]'} right-[12px] max-w-[calc(100vw-24px)] items-center gap-1 px-2 py-1 rounded-xl border ${isDark ? 'bg-secondary-800/90 border-secondary-700/50 shadow-lg' : 'bg-white/95 border-secondary-200/60 shadow-md'
         } flex z-40 transition-all duration-200 overflow-x-auto whitespace-nowrap custom-scrollbar`}
     >
       <TooltipWrapper
@@ -84,7 +84,7 @@ export function CanvasToolbar({
               return newZoom;
             })
           }
-          className={`w-8 h-8 flex items-center justify-center rounded text-lg font-bold ${isDark ? 'hover:bg-secondary-700 text-secondary-300' : 'hover:bg-secondary-100 text-secondary-600'
+          className={`w-9 h-9 sm:w-8 sm:h-8 shrink-0 flex items-center justify-center rounded text-lg font-bold ${isDark ? 'hover:bg-secondary-700 text-secondary-300' : 'hover:bg-secondary-100 text-secondary-600'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500`}
         >
           −
@@ -132,7 +132,7 @@ export function CanvasToolbar({
               return newZoom;
             })
           }
-          className={`w-8 h-8 flex items-center justify-center rounded text-lg font-bold ${isDark ? 'hover:bg-secondary-700 text-secondary-300' : 'hover:bg-secondary-100 text-secondary-600'
+          className={`w-9 h-9 sm:w-8 sm:h-8 shrink-0 flex items-center justify-center rounded text-lg font-bold ${isDark ? 'hover:bg-secondary-700 text-secondary-300' : 'hover:bg-secondary-100 text-secondary-600'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500`}
         >
           +

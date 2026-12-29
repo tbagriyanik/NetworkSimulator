@@ -22,7 +22,7 @@ export interface ExceptBranchMeta {
   varName: string | null;
 }
 
-export function exceptionMatches(
+function exceptionMatches(
   ex: ExceptBranchMeta,
   errName: string
 ): { matches: boolean; alias: string | null } {

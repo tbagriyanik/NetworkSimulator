@@ -148,7 +148,7 @@ export default function Home({ initialProjectId }: { initialProjectId?: string }
             loadProjectData={page.loadProjectData}
             setZoom={page.setZoom}
             setPan={page.setPan}
-            handleConvertProjectToExam={page.handleConvertProjectToExam}
+            handleExamWizardFinish={page.handleExamWizardFinish}
             fileInputRef={page.fileInputRef}
             showOnboarding={page.showOnboarding}
             onboardingStep={page.onboardingStep}

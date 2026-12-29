@@ -103,9 +103,9 @@ export function AppHeader({
         graphicsQuality === 'high'
           ? cn(
               "backdrop-blur-xl shadow-md",
-              isDark
-                ? "bg-secondary-950/75 border-secondary-800/80 shadow-black/20"
-                : "bg-white/80 border-secondary-200/80 shadow-primary-500/5"
+                isDark
+                ? "bg-slate-950/78 border-cyan-400/20 shadow-[0_8px_30px_rgba(8,145,178,0.12)]"
+                : "bg-white/82 border-sky-300/45 shadow-[0_8px_30px_rgba(14,165,233,0.10)]"
             )
           : cn(
               isDark
@@ -120,21 +120,21 @@ export function AppHeader({
           <div
             className={cn(
               "absolute inset-0 transition-opacity duration-500",
-              isDark
-                ? "bg-secondary-950/90"
-                : "bg-white/95"
+                isDark
+                ? "bg-gradient-to-r from-slate-950/96 via-indigo-950/35 to-slate-950/96"
+                : "bg-gradient-to-r from-white/96 via-sky-50/70 to-white/96"
             )}
           />
           <div
             className={cn(
               "absolute -top-10 left-1/4 h-24 w-96 rounded-full blur-3xl opacity-35",
-              isDark ? "bg-primary-500/20" : "bg-primary-400/20"
+              isDark ? "bg-cyan-400/20" : "bg-sky-400/20"
             )}
           />
           <div
             className={cn(
               "absolute -top-10 right-1/4 h-24 w-96 rounded-full blur-3xl opacity-25",
-              isDark ? "bg-accent-500/20" : "bg-accent-400/15"
+              isDark ? "bg-violet-400/20" : "bg-violet-400/15"
             )}
           />
           <div

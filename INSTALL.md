@@ -44,8 +44,8 @@ Depoda `.github/workflows/release.yml` iş akışı bulunmaktadır. Yeni bir sü
 
 ```bash
 git add .
-git commit -m "chore: release v7.4.1"
-git tag v7.4.1
+git commit -m "chore: release v7.9.0"
+git tag v7.9.0
 git push origin main --tags
 ```
 
@@ -78,7 +78,7 @@ git push origin main --tags
 ## 📦 Yüklü Paketler
 
 ### Core Dependencies
-- **Next.js 16.3** - React framework
+- **Next.js 16.5** - React framework
 - **React 19** - UI library
 - **TypeScript 7.0** - Type safety
 - **Tailwind CSS 4** - Styling
@@ -109,28 +109,15 @@ git push origin main --tags
 npx tsc --noEmit
 ```
 
-### Build
+### Build & Test
 ```bash
 # Web üretim derlemesi
 npm run build
 
 # Masaüstü (.exe / .msi) yerel derlemesi
 npm run build:exe
-```
 
-### GitHub Releases ile Otomatik .exe Dağıtımı
-Projede `.github/workflows/release.yml` GitHub Actions iş akışı tanımlıdır. Yeni bir sürüm etiketi (tag) gönderdiğinizde GitHub otomatik olarak Windows üzerinde `.exe` derleyip GitHub Release'e ekler:
-
-```bash
-git add .
-git commit -m "chore: release v6.9.0"
-git tag v6.9.0
-git push origin main --tags
-```
-
-
-### Test
-```bash
+# Testler
 npm run test
 npm run test -- --watch
 ```
@@ -198,78 +185,13 @@ src/
 └── tests/            # Unit, integration, accessibility and performance tests (Vitest)
 
 public/              # Static files (icons, device images)
-doc/                 # Project documentation (25 files)
+doc/                 # Project documentation (26 files)
 examples/            # Feature demo docs
 ```
 
 ## 🎯 Özellikler
 
-### Network Simulator
-- ✅ Cihaz yönetimi (PC, Switch, Router, Firewall, IoT)
-- ✅ Bağlantı yönetimi (Straight, Crossover, Console, WiFi)
-- ✅ VLAN konfigürasyonu (access, trunk, native, VTP)
-- ✅ IP routing (IPv4/IPv6) — RIP, OSPF, OSPFv3, EIGRP, static
-- ✅ Ping ve connectivity kontrol
-- ✅ Akıllı CLI Terminal Öneri Sistemi (typo algılaması + komut önerileri)
-- ✅ Firewall/Dynamic Access Control Lists (Standard & Extended ACL)
-- ✅ DHCP / DHCPv6 havuz yönetimi
-- ✅ NAT (Static, Dynamic, PAT/Overload)
-- ✅ HSRP yedeklilik
-
-### Sınav Modu (Exam Mode)
-- ✅ Öğretmen tarafı sınav oluşturma ve düzenleme editörü
-- ✅ Proje → Sınav dönüştürme
-- ✅ Öğrenci sınav dağıtımı (.json / .exam dosya formatı)
-- ✅ Gelişmiş sınav içe aktarma: akıllı PC IP çıkarma, bağlantı ayrıştırma, not çıkarma, ağırlıklı puanlama
-- ✅ Zamanlayıcı, puanlama ve sınav bittiğinde dondurulan sonuç ekranı
-- ✅ Mobil uyumlu sınav yönetimi ve görev yeniden sıralama
-
-### Rehberli Ders Modu (Guided Mode) & Tutorial Wizard
-- ✅ Adım adım rehberli dersler (otomatik doğrulama, puan, ilerleme)
-- ✅ Tutorial Wizard oyunlaştırma (points, progress, gamification)
-- ✅ CLI + Yapılandırma + Bağlantı + Ping adım doğrulamaları
-
-### IoT & Çevre İzleme
-- ✅ WiFi bağlantısı ile IoT cihazları (sensör, aktüatör)
-- ✅ Router AP modunda WiFi ağı (open / WPA2)
-- ✅ DHCP ile otomatik IP atama (IoT + WiFi istemcileri)
-- ✅ IoT Panel (sensor/actuator yönetimi, kurallar)
-
-### Not Sistemi
-- ✅ Not ekleme/silme
-- ✅ Not sürükleme ve yeniden boyutlandırma
-- ✅ Not stil özelleştirmesi
-- ✅ Undo/Redo desteği
-
-### Başarım Sistemi (Achievements)
-- ✅ Rozet/badge sistemi ile kullanıcı başarımları
-- ✅ İzlenebilir kilometre taşları ve ödül bildirimleri
-- ✅ Profil ilerleme takibi
-
-### 🆕 v6.9.0 & v6.8.0 Öne Çıkan Yetenekler
-- **🌐 SDN & Intent-Based Networking Controller:** Path Trace (hop-by-hop yol izleme), niyet tabanlı politika dağıtımı (VoIP QoS, IoT izolasyonu, rate limiting) ve YANG/NETCONF RPC entegrasyonu
-- **🧪 Kurumsal CLI Regresyon Matrisi & Sorun Giderme:** Uçtan uca `no` komut matrisi, otomatik arıza enjeksiyonu (`wrongVlan`, `brokenTrunk`, `aclDeny` vb.) ve kademeli ipucu motoru
-- **🧵 Kübik Bezier Spline Kablo Geometrisi:** Dinamik kablo bükülmeleri, paralel hat kavisleri ve akıllı RS-232/Console otomatik eşleme
-- **🐍 Python GUI Form, Web Audio Sentetörü & 3D Sahne:** `tkinter`/`form` pencereli uygulamalar, Web Audio sentezleyici ve `scene3d` interaktif 3D katı modelleme
-- **🖥️ Çapraz Platform Masaüstü & Native Export:** Tauri v2 masaüstü (.exe/.dmg/.deb), yüksek çözünürlüklü vektörel PNG ve sistem dosya yöneticisi entegrasyonu
-
-### Gelişmiş Özellikler
-- ✅ Zoom ve pan (fare tekerleği / klavye)
-- ✅ Multi-select (Shift + tık)
-- ✅ Tuval seçimi (orta tık + sürükle)
-- ✅ Pürüzsüz pencere sürükleme (edge snapping kaldırıldı)
-- ✅ PC servis kalıcılığı (DHCP/DNS/HTTP ayarları yenilemede korunur)
-- ✅ Dark/Light mode
-- ✅ Turkish/English support
-- ✅ Offline storage
-- ✅ Canlı uygulama: [tuzlanet.netlify.app](https://tuzlanet.netlify.app)
-- ✅ Oda takip sistemi (öğrenci oturum takibi)
-- ✅ Elektronik Tablo (Sheets) entegrasyonu
-- ✅ OSPF Multi-Area (Area 0/10/20)
-- ✅ STP PVST yük dengeleme
-- ✅ 2 L3 Switch VLAN Routing
-- ✅ All Services Lab (DNS, HTTP, DHCP, FTP, MAIL, NTP)
-- ✅ IPv6 + DHCPv6 + OSPFv3
+Güncel özellik listesi ve sürüm notları için [README.md](README.md), [doc/training/ProjeOzellikleri.md](doc/training/ProjeOzellikleri.md) ve [doc/history.md](doc/history.md) dosyalarına bakın.
 
 ## 📖 Belgelendirme
 

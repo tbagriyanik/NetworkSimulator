@@ -44,7 +44,7 @@ export type PageDialogsProps = Pick<
   | 'loadProjectData'
   | 'setZoom'
   | 'setPan'
-  | 'handleConvertProjectToExam'
+  | 'handleExamWizardFinish'
   | 'fileInputRef'
   // Onboarding
   | 'showOnboarding'
@@ -84,7 +84,7 @@ export function PageDialogs({
   loadProjectData,
   setZoom,
   setPan,
-  handleConvertProjectToExam,
+  handleExamWizardFinish,
   fileInputRef,
 
   showOnboarding,
@@ -143,7 +143,7 @@ export function PageDialogs({
           setPan={setPan}
           closeProjectPicker={() => setShowProjectPicker(false)}
           onOpenFile={() => fileInputRef.current?.click()}
-          onConvertProjectToExam={handleConvertProjectToExam}
+          onExamWizardFinish={handleExamWizardFinish}
         />
       )}
 

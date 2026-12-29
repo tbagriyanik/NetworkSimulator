@@ -219,9 +219,9 @@ export function AppFooter({
           isHighQuality
             ? cn(
               "backdrop-blur-xl shadow-lg",
-              isDark
-                ? "bg-secondary-950/75 border-secondary-800/80 shadow-black/20"
-                : "bg-white/80 border-secondary-200/80 shadow-primary-500/5"
+                isDark
+                ? "bg-slate-950/78 border-cyan-400/20 shadow-[0_-8px_30px_rgba(8,145,178,0.12)]"
+                : "bg-white/82 border-sky-300/45 shadow-[0_-8px_30px_rgba(14,165,233,0.10)]"
             )
             : cn(
               isDark
@@ -238,20 +238,20 @@ export function AppFooter({
               className={cn(
                 "absolute inset-0 transition-opacity duration-500",
                 isDark
-                  ? "bg-secondary-950/90"
-                  : "bg-white/95"
+                ? "bg-gradient-to-r from-slate-950/96 via-indigo-950/35 to-slate-950/96"
+                : "bg-gradient-to-r from-white/96 via-sky-50/70 to-white/96"
               )}
             />
             <div
               className={cn(
                 "absolute -bottom-10 left-1/4 h-24 w-96 rounded-full blur-3xl opacity-35",
-                isDark ? "bg-primary-500/20" : "bg-primary-400/20"
+                isDark ? "bg-cyan-400/20" : "bg-sky-400/20"
               )}
             />
             <div
               className={cn(
                 "absolute -bottom-10 right-1/4 h-24 w-96 rounded-full blur-3xl opacity-25",
-                isDark ? "bg-accent-500/20" : "bg-accent-400/15"
+                isDark ? "bg-violet-400/20" : "bg-violet-400/15"
               )}
             />
             <div
@@ -290,8 +290,8 @@ export function AppFooter({
                   <span className={`w-2 h-2 rounded-full ${hasUnsavedChanges ? 'bg-warning-500' : 'bg-success-500'
                     }`} />
                   {lastSaveTime && (
-                    <span className={`text-[11px] ${isDark ? 'text-secondary-300' : 'text-secondary-500'}`}>
-                      <span className="w-[100px] inline-block text-left truncate">
+                    <span className={`text-[11px] leading-none flex items-center gap-1 ${isDark ? 'text-secondary-300' : 'text-secondary-500'}`}>
+                      <span className="w-[100px] inline-block text-left truncate leading-tight">
                         {t.lastSavedAt + lastSaveTime}
                       </span>
                       {projectName !== 'Untitled' && (

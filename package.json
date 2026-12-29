@@ -1,6 +1,6 @@
 {
   "name": "network-simulator",
-  "version": "7.8.0",
+  "version": "7.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -43,7 +43,6 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
-    "@csstools/css-calc": "^3.4.3",
     "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@tauri-apps/cli": "~2.12.1",
@@ -65,7 +64,8 @@
   },
   "overrides": {
     "nanoid": ">=3.3.18",
-    "postcss": "^8.5.26"
+    "postcss": "^8.5.26",
+    "terser": ">=5.51.3"
   },
   "onlyBuiltDependencies": [
     "core-js",
@@ -74,6 +74,8 @@
   ],
   "allowScripts": {
     "unrs-resolver@1.12.2": true,
-    "core-js@3.51.0": true
+    "core-js@3.52.0": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
   }
 }
