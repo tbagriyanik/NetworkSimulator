@@ -31,8 +31,27 @@ function deviceGroup(type: string): WizardDeviceGroup | null {
 
 const groupOrder: Record<WizardDeviceGroup, number> = { pc: 0, switch: 1, router: 2 };
 
-function deviceLabel(device: ProjectDevice | undefined, state: DeviceState | undefined, fallbackId: string): string {
-  return state?.hostname || device?.name || fallbackId;
+function defaultDeviceLabel(
+  group: WizardDeviceGroup,
+  counters: Map<WizardDeviceGroup, number>,
+  device: ProjectDevice | undefined,
+  fallbackId: string
+): string {
+  if (group === 'pc') return device?.name || fallbackId;
+  const prefix = group === 'switch' ? 'Switch' : 'Router';
+  const next = (counters.get(group) ?? 0) + 1;
+  counters.set(group, next);
+  return `${prefix}${next}`;
+}
+
+/**
+ * Default device names (e.g. `Switch`, `Switch1`, `Router2`, `L3-Switch`)
+ * are not meaningful configuration targets, so a hostname step is not
+ * offered for them. Only renamed devices (e.g. `SWPendik`) get one.
+ */
+function isDefaultHostname(hostname: string): boolean {
+  if (hostname === 'Switch' || hostname === 'Router' || hostname === 'L3-Switch') return true;
+  return /^(Switch|Router|L3-Switch)\d+$/i.test(hostname);
 }
 
 const seenCandidateKeys = new Set<string>();
@@ -144,15 +163,17 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
     });
   });
 
+  const labelCounters = new Map<WizardDeviceGroup, number>();
+
   orderedDevices.forEach(({ device: d }) => {
     const deviceId = d.id;
     const state = stateById.get(deviceId);
     const devState: DeviceState | undefined = state?.state;
-    const label = deviceLabel(d, devState, deviceId);
     const group = deviceGroup(d.type) as WizardDeviceGroup;
+    const label = defaultDeviceLabel(group, labelCounters, d, deviceId);
 
     // 1. Hostname
-    if (devState?.hostname && devState.hostname !== 'Switch' && devState.hostname !== 'Router' && devState.hostname !== 'L3-Switch') {
+    if (devState?.hostname && !isDefaultHostname(devState.hostname)) {
       addCandidate(candidates, deviceId, group, label, 'hostname',
         { tr: `${deviceId} Hostname Ayarı`, en: `${deviceId} Hostname Config` },
         { tr: `${deviceId} cihazının ismini "${devState.hostname}" olarak ayarlayın.`, en: `Set hostname of ${deviceId} to "${devState.hostname}".` },

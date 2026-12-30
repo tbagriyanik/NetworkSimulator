@@ -697,9 +697,40 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
  * when an existing project is converted into an exam, students start with
  * blank devices and do not receive pre-completed points.
  */
+function getDefaultExamDeviceName(type: unknown, counters: Map<string, number>): string {
+  const raw = typeof type === 'string' ? type.toLowerCase() : '';
+  const base = raw.includes('router')
+    ? 'Router'
+    : raw.includes('switch')
+      ? 'Switch'
+      : raw.includes('pc') || raw.includes('computer') || raw.includes('host')
+        ? 'PC'
+        : raw.includes('firewall')
+          ? 'Firewall'
+          : raw.includes('server')
+            ? 'Server'
+            : raw.includes('ap') || raw.includes('access')
+              ? 'AP'
+              : 'Device';
+  const next = (counters.get(base) ?? 0) + 1;
+  counters.set(base, next);
+  return `${base}${next}`;
+}
+
 export function stripProjectConfigsForExam(projectData: ProjectData): ProjectData {
+  const topologyNameCounters = new Map<string, number>();
+  const deviceNameMap = new Map<string, string>();
   const cleanedTopologyDevices = projectData.topology?.devices?.map((d) => {
     const record = { ...(d as unknown as Record<string, unknown>) };
+    const rawType = typeof record.type === 'string' ? record.type.toLowerCase() : '';
+    const isPc = rawType.includes('pc') || rawType.includes('computer') || rawType.includes('host');
+    if (!isPc) {
+      const defaultName = getDefaultExamDeviceName(record.type, topologyNameCounters);
+      if (typeof record.id === 'string') {
+        deviceNameMap.set(record.id, defaultName);
+      }
+      record.name = defaultName;
+    }
     delete record.ip;
     delete record.subnet;
     delete record.gateway;
@@ -719,6 +750,9 @@ export function stripProjectConfigsForExam(projectData: ProjectData): ProjectDat
   const cleanedDevices = Array.isArray(projectData.devices)
     ? projectData.devices.map((d) => {
         const record = { ...(d as unknown as Record<string, unknown>) };
+        if (typeof record.id === 'string' && deviceNameMap.has(record.id)) {
+          record.name = deviceNameMap.get(record.id);
+        }
         delete record.ip;
         delete record.subnet;
         delete record.gateway;

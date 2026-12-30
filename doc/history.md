@@ -4,6 +4,7 @@
 
 - **🔌 Sihirbazda konsol PC'leri:** Yalnızca konsol kablosuyla bağlı PC'lerin IP yapılandırma ve IP alma modu görevleri varsayılan olarak seçili gelmez; istenirse elle seçilebilir.
 - **📦 Sürüm 8.0.0:** Ana sürüm yükseltmesi; tüm sürüm referansları 7.9.x'ten 8.0.0'a güncellendi.
+- **🏷️ Sihirbazda varsayılan cihaz isimleri:** `Switch`, `Switch1`, `Switch2`, `Router`, `Router1`, `L3-Switch` gibi varsayılan isimlere sahip cihazlar için hostname adımı önerilmez; yalnızca `SWPendik`, `SW-CORE`, `R1` gibi özelleştirilmiş isimler için hostname görevi oluşturulur.
 
 ## v7.9.1 — 2026-12-30
 

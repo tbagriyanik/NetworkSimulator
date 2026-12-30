@@ -68,6 +68,58 @@ describe('getExamWizardCandidates', () => {
     expect(totalWeight).toBe(100);
     expect(exam.data).toBeDefined();
   });
+
+  it('does not offer hostname steps for default device names (Switch, Switch1, Router2, L3-Switch)', () => {
+    const defaultHostnameProject = {
+      devices: [
+        { id: 'sw-default', state: { hostname: 'Switch' } },
+        { id: 'sw-numbered', state: { hostname: 'Switch1' } },
+        { id: 'sw-numbered2', state: { hostname: 'Switch2' } },
+        { id: 'r-default', state: { hostname: 'Router' } },
+        { id: 'r-numbered', state: { hostname: 'Router1' } },
+        { id: 'l3-default', state: { hostname: 'L3-Switch' } },
+        { id: 'l3-numbered', state: { hostname: 'L3-Switch3' } },
+      ],
+      topology: {
+        devices: [
+          { id: 'sw-default', type: 'switchL2', name: 'Switch' },
+          { id: 'sw-numbered', type: 'switchL2', name: 'Switch1' },
+          { id: 'sw-numbered2', type: 'switchL2', name: 'Switch2' },
+          { id: 'r-default', type: 'router', name: 'Router' },
+          { id: 'r-numbered', type: 'router', name: 'Router1' },
+          { id: 'l3-default', type: 'switchL3', name: 'L3-Switch' },
+          { id: 'l3-numbered', type: 'switchL3', name: 'L3-Switch3' },
+        ],
+        connections: [],
+      },
+    } as unknown as ProjectData;
+
+    const candidates = getExamWizardCandidates(defaultHostnameProject, 'en');
+    const hostnameCandidates = candidates.filter((c) => c.category === 'hostname');
+    expect(hostnameCandidates.length).toBe(0);
+  });
+
+  it('offers hostname steps for custom device names (SWPendik, SW-CORE, R1)', () => {
+    const customHostnameProject = {
+      devices: [
+        { id: 'sw-custom', state: { hostname: 'SWPendik' } },
+        { id: 'sw-core', state: { hostname: 'SW-CORE' } },
+        { id: 'r-custom', state: { hostname: 'R1' } },
+      ],
+      topology: {
+        devices: [
+          { id: 'sw-custom', type: 'switchL2', name: 'SWPendik' },
+          { id: 'sw-core', type: 'switchL2', name: 'SW-CORE' },
+          { id: 'r-custom', type: 'router', name: 'R1' },
+        ],
+        connections: [],
+      },
+    } as unknown as ProjectData;
+
+    const candidates = getExamWizardCandidates(customHostnameProject, 'en');
+    const hostnameCandidates = candidates.filter((c) => c.category === 'hostname');
+    expect(hostnameCandidates.map((c) => c.deviceId).sort()).toEqual(['r-custom', 'sw-core', 'sw-custom']);
+  });
 });
 
 const richProjectData = {

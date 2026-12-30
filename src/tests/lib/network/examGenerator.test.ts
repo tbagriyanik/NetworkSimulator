@@ -78,7 +78,7 @@ describe('stripProjectConfigsForExam', () => {
     for (const key of ['ip', 'subnet', 'gateway', 'dns', 'ipv6', 'ipv6Prefix', 'ipv6Gateway', 'ipv6Auto', 'dhcp', 'ipConfigMode', 'vlan', 'services', 'state']) {
       expect(sw, `device still has ${key}`).not.toHaveProperty(key);
     }
-    expect(sw?.name).toBe('SW-1');
+    expect(sw?.name).toBe('Switch1');
   });
 
   it('clears outputs, histories and pre-existing tasks/steps', () => {
