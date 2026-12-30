@@ -223,8 +223,8 @@ export function TopologyCanvasArea(props: TopologyCanvasAreaProps) {
       onContextMenu={(e) => e.preventDefault()}
       className={`${isFullscreen ? 'fixed inset-0 z-[9999] overflow-hidden' : 'relative w-full h-full'} flex flex-col ${
         isDark
-          ? 'bg-[radial-gradient(circle_at_18%_12%,rgba(34,211,238,0.13),transparent_34%),radial-gradient(circle_at_82%_84%,rgba(99,102,241,0.16),transparent_38%),linear-gradient(135deg,#111827,#172554_52%,#172033)]'
-          : 'bg-[radial-gradient(circle_at_14%_10%,rgba(14,165,233,0.13),transparent_32%),radial-gradient(circle_at_86%_86%,rgba(124,58,237,0.10),transparent_36%),linear-gradient(135deg,#f4f9ff,#ffffff_52%,#f5f3ff)]'
+          ? 'bg-[image:var(--topology-canvas-gradient-dark)]'
+          : 'bg-[image:var(--topology-canvas-gradient-light)]'
       }`}
     >
       {isFullscreen && (

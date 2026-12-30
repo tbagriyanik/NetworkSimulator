@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateTopology } from '@/components/network/topology/scenarioGenerators';
 import { SCENARIOS } from '@/components/network/topology/topologyScenarios';
 import { getSwitchCliCommands } from '@/app/topologyStepByStepSimulation';
+import { makeCanvasDevice, makeSwitchState } from '../../helpers/browserGlobals';
 
 describe('topology generator scenarios', () => {
   it('generates a valid device/state/port graph for every scenario', () => {
@@ -26,13 +27,13 @@ describe('topology generator scenarios', () => {
   });
 
   it('emits ACL CLI entries without leading spaces for named ACLs', () => {
-    const state = {
+    const state = makeSwitchState({
       accessLists: {
         MYACL: ['10 permit ip 10.0.0.0 0.0.0.255', '20 deny ip any any'],
       },
-    } as any;
+    });
 
-    const commands = getSwitchCliCommands({ id: 'sw1', type: 'switchL2' } as any, state);
+    const commands = getSwitchCliCommands(makeCanvasDevice({ id: 'sw1', type: 'switchL2', name: 'SW1' }), state);
 
     expect(commands).toContain('ip access-list extended MYACL');
     expect(commands).toContain('permit ip 10.0.0.0 0.0.0.255');

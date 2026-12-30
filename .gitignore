@@ -17,6 +17,7 @@ node_modules
 /.next/
 /out/
 /.open-next/
+/.wrangler/
 
 # production
 /build

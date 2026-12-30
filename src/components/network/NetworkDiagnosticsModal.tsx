@@ -24,12 +24,16 @@ import {
   Network,
   ShieldAlert,
   ArrowLeftRight,
+  ListChecks,
+  GitBranch,
 } from 'lucide-react';
 import type { CanvasDevice, CanvasConnection } from './NetworkTopology/types/networkTopology.types';
 import type { SwitchState } from '@/lib/network/types';
 import { runRootCauseAnalysis, NetworkDiagnosticResult } from '@/lib/network/connectivity/networkTroubleshooter';
 import { diagnoseVlanMismatches } from '@/lib/network/vlanDiagnostics';
 import { evaluateNetworkAssertion, NetworkAssertionRule } from '@/lib/network/networkAssertionEngine';
+import { AssertionPanelModal } from './AssertionPanelModal';
+import { BgpBestPathExplainerModal } from './BgpBestPathExplainerModal';
 
 interface NetworkDiagnosticsModalProps {
   open: boolean;
@@ -55,6 +59,8 @@ export function NetworkDiagnosticsModal({
   defaultTargetId,
 }: NetworkDiagnosticsModalProps) {
   const isTr = language === 'tr';
+  const [showAssertionPanel, setShowAssertionPanel] = useState(false);
+  const [showBgpExplainer, setShowBgpExplainer] = useState(false);
 
   const dragProps = useDrag({
     storageKey: 'networkDiagnostics',
@@ -585,6 +591,30 @@ export function NetworkDiagnosticsModal({
         </div>
       </div>
 
+      {/* Advanced verification tools */}
+      <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setShowAssertionPanel(true)}
+          className={`flex-1 h-8 text-xs flex items-center justify-center gap-1.5 ${isDark ? 'bg-secondary-900/60 border-secondary-700 text-secondary-200 hover:bg-secondary-800' : 'bg-white border-secondary-200 text-secondary-700 hover:bg-secondary-50'}`}
+        >
+          <ListChecks className="w-3.5 h-3.5" />
+          {isTr ? 'Özel Assertion Kuralları' : 'Custom Assertion Rules'}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setShowBgpExplainer(true)}
+          className={`flex-1 h-8 text-xs flex items-center justify-center gap-1.5 ${isDark ? 'bg-secondary-900/60 border-secondary-700 text-secondary-200 hover:bg-secondary-800' : 'bg-white border-secondary-200 text-secondary-700 hover:bg-secondary-50'}`}
+        >
+          <GitBranch className="w-3.5 h-3.5" />
+          {isTr ? 'BGP En İyi Yol Açıklayıcı' : 'BGP Best Path Explainer'}
+        </Button>
+      </div>
+
       <div className="pt-2 flex justify-end shrink-0">
         <Button
           size="sm"
@@ -594,6 +624,20 @@ export function NetworkDiagnosticsModal({
           {isTr ? 'Tamam' : 'Close'}
         </Button>
       </div>
+
+      <AssertionPanelModal
+        isOpen={showAssertionPanel}
+        onClose={() => setShowAssertionPanel(false)}
+        devices={devices}
+        connections={connections}
+        deviceStates={deviceStates}
+        language={language}
+      />
+      <BgpBestPathExplainerModal
+        isOpen={showBgpExplainer}
+        onClose={() => setShowBgpExplainer(false)}
+        language={language}
+      />
     </DraggableWindowWrapper>
   );
 }

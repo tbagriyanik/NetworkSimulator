@@ -1,5 +1,12 @@
 # 📅 Network Simulator — Proje Geçmişi
 
+## v7.9.1 — 2026-12-30
+
+- **🧹 Repo hijyeni:** `.wrangler/state` altındaki Miniflare SQLite önbellek dosyaları git takibinden çıkarıldı ve `.gitignore`'a `/.wrangler/` eklendi.
+- **🧪 Sınav sihirbazı test kapsamı:** `examWizardCandidates`/`examWizard` için VLAN, port (trunk/access/routed/WLAN), DHCP havuzu, servis, güvenlik, statik rota, yönlendirme protokolü, `runningConfig`, not-komutu ve bağlantı adayları ile `buildExamFromSelection` seçim/ ağırlık/temizleme davranışları test edildi. `stripProjectConfigsForExam` ve `generateExamFromProject` uç durumları için ayrı test dosyası eklendi; öğrenciye yapılandırma sızmadığı doğrulandı.
+- **🩺 Ağ Doğrulama & BGP Açıklayıcısı geri getirildi:** v7.9'da kaldırılan `AssertionPanelModal` (kullanıcı tanımlı assertion kuralları) ve `BgpBestPathExplainerModal` (12 adımlı BGP best-path karar açıklayıcısı) bileşenleri geri yüklendi ve `NetworkDiagnosticsModal` içindeki "Özel Assertion Kuralları" / "BGP En İyi Yol Açıklayıcı" düğmeleriyle tanı penceresine bağlandı. Önceki sürüm notlarındaki bu bileşen referansları bu sürümle birlikte yeniden geçerli.
+- **🎨 Canvas gradyan token'ları:** `TopologyCanvasArea` içindeki gömülü hex gradyanlar `canvas-colors.css` içindeki `--topology-canvas-gradient-light/dark` değişkenlerine taşındı.
+
 ## v7.8.0 — 2026-12-28
 
 - **📝 Projeden sınava tam işlev aktarımı:** JSON proje dönüşümü PC servislerini, VLAN ve VLAN adlarını, trunk native/allowed VLAN ayarlarını, doğru IP atamalarını, statik/DHCP IP alma modunu, SSH/Telnet yapılandırmasını, enable parolalarını, parola şifrelemeyi ve `running-config` komutlarını sınav adımlarına ekler.

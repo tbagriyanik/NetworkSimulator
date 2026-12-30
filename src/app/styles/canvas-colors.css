@@ -22,3 +22,11 @@
   /* Syntax highlighting */
   --color-syntax-constant: #fb7185;
 }
+
+/* Topology canvas ambient background gradients.
+   Component classNames reference these via bg-[image:var(--...)] so the
+   gradient stops live with the rest of the canvas theme tokens. */
+:root {
+  --topology-canvas-gradient-light: radial-gradient(circle at 14% 10%, rgba(14, 165, 233, 0.13), transparent 32%), radial-gradient(circle at 86% 86%, rgba(124, 58, 237, 0.10), transparent 36%), linear-gradient(135deg, #f4f9ff, #ffffff 52%, #f5f3ff);
+  --topology-canvas-gradient-dark: radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.13), transparent 34%), radial-gradient(circle at 82% 84%, rgba(99, 102, 241, 0.16), transparent 38%), linear-gradient(135deg, #111827, #172554 52%, #172033);
+}
