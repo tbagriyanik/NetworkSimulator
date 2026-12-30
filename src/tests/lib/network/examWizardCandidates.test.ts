@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getExamWizardCandidates } from '@/lib/network/examWizardCandidates';
+import { getConsoleOnlyPcIds, getExamWizardCandidates } from '@/lib/network/examWizardCandidates';
 import { buildExamFromSelection } from '@/lib/network/examWizard';
 import type { ProjectData } from '@/lib/network/examTypes';
 
@@ -162,6 +162,34 @@ describe('getExamWizardCandidates — device state coverage', () => {
     expect(has(c => c.checkParams?.configKey === 'ports.gi0/1.wifi.ssid' && c.checkParams?.configValue === 'CorpWiFi')).toBe(true);
   });
 
+  it('groups consecutive ports with the same access VLAN into a single interface-range task', () => {
+    const project = {
+      devices: [{
+        id: 'switch-1',
+        state: {
+          ports: Object.fromEntries([20, 21, 22, 23, 24].map((port) => [
+            `fa0/${port}`,
+            { id: `fa0/${port}`, mode: 'access', vlan: 30 },
+          ])),
+        },
+      }],
+      topology: {
+        devices: [{ id: 'switch-1', type: 'switchL2' }],
+        connections: [],
+      },
+    } as unknown as ProjectData;
+
+    const candidates = getExamWizardCandidates(project, 'en').filter((candidate) =>
+      candidate.checkParams?.commandPattern?.includes('interface range') ||
+      candidate.checkParams?.commandPattern === 'switchport access vlan 30'
+    );
+
+    expect(candidates.map((candidate) => candidate.checkParams?.commandPattern)).toEqual([
+      'interface range fa0/20 - 24|interface range FastEthernet0/20 - 24',
+      'switchport access vlan 30',
+    ]);
+  });
+
   it('creates DHCP pool and enabled-service candidates, skipping disabled services', () => {
     expect(has(c => c.checkParams?.configKey === 'dhcpPools.LAN-POOL.network' && c.checkParams?.configValue === '192.168.10.0')).toBe(true);
     expect(has(c => c.checkParams?.configKey === 'services.dns.enabled' && c.checkParams?.configValue === true)).toBe(true);
@@ -229,6 +257,31 @@ describe('getExamWizardCandidates — device state coverage', () => {
   it('returns an empty list for an empty project', () => {
     expect(getExamWizardCandidates({} as ProjectData, 'en')).toEqual([]);
     expect(getExamWizardCandidates({ topology: { devices: [], connections: [] } } as unknown as ProjectData, 'tr')).toEqual([]);
+  });
+});
+
+describe('getConsoleOnlyPcIds', () => {
+  it('returns only PCs whose every link is a console cable', () => {
+    const link = (sourceDeviceId: string, cableType: string) => ({ sourceDeviceId, targetDeviceId: 'sw', cableType });
+    const project = {
+      topology: {
+        devices: [
+          { id: 'console', type: 'pc' },
+          { id: 'mixed', type: 'pc' },
+          { id: 'wifi', type: 'pc', wifi: { enabled: true } },
+          { id: 'unlinked', type: 'pc' },
+          { id: 'sw', type: 'switchL2' },
+        ],
+        connections: [
+          link('console', 'console'),
+          link('mixed', 'console'),
+          link('mixed', 'straight'),
+          link('wifi', 'console'),
+        ],
+      },
+    } as unknown as ProjectData;
+
+    expect([...getConsoleOnlyPcIds(project)]).toEqual(['console']);
   });
 });
 

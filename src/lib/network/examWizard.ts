@@ -7,6 +7,99 @@ import { stripProjectConfigsForExam } from './examGenerator';
 const DEFAULT_DURATION_BY_TASK_COUNT = (count: number) =>
   count > 150 ? 120 : count > 100 ? 90 : count > 50 ? 60 : 30;
 
+export type PasswordFieldKind =
+  | 'enable-secret'
+  | 'enable-password'
+  | 'console-password'
+  | 'vty-password'
+  | 'username-secret';
+
+const USERNAME_SECRET_HASH_RE = /^(username\s+.+\s+secret)\s+5\s+\S+$/i;
+
+export function getCandidatePasswordFieldKind(candidate: ExamWizardCandidate): PasswordFieldKind | null {
+  if (candidate.category === 'security') {
+    if (candidate.title.en === 'Enable Secret') return 'enable-secret';
+    if (candidate.title.en === 'Enable Password') return 'enable-password';
+    if (candidate.title.en === 'Console Password') return 'console-password';
+    if (candidate.title.en === 'VTY Password') return 'vty-password';
+  }
+  const cmd = candidate.checkParams?.commandPattern ?? '';
+  if (candidate.category === 'command' && USERNAME_SECRET_HASH_RE.test(cmd)) {
+    return 'username-secret';
+  }
+  return null;
+}
+
+function applyPasswordOverride(task: ExamTask, candidate: ExamWizardCandidate, rawPassword: string): ExamTask {
+  const password = rawPassword.trim();
+  if (!password) return task;
+  const kind = getCandidatePasswordFieldKind(candidate);
+  if (!kind) return task;
+
+  if (kind === 'enable-secret') {
+    return {
+      ...task,
+      description: {
+        tr: `${candidate.deviceId} üzerinde enable secret şifresini "${password}" olarak belirleyin.`,
+        en: `Set enable secret password to "${password}" on ${candidate.deviceId}.`,
+      },
+      checkParams: {
+        ...task.checkParams,
+        commandPattern: `enable secret ${password}`,
+      },
+    };
+  }
+  if (kind === 'enable-password') {
+    return {
+      ...task,
+      description: {
+        tr: `${candidate.deviceId} üzerinde enable password şifresini "${password}" olarak belirleyin.`,
+        en: `Set the enable password to "${password}" on ${candidate.deviceId}.`,
+      },
+      checkParams: {
+        ...task.checkParams,
+        commandPattern: `enable password ${password}`,
+      },
+    };
+  }
+  if (kind === 'console-password') {
+    return {
+      ...task,
+      description: {
+        tr: `${candidate.deviceId} üzerinde console hattına "${password}" şifresini ve login komutunu ekleyin.`,
+        en: `Set console line password to "${password}" and login on ${candidate.deviceId}.`,
+      },
+    };
+  }
+  if (kind === 'vty-password') {
+    return {
+      ...task,
+      description: {
+        tr: `${candidate.deviceId} üzerinde VTY hatlarına "${password}" şifresini ve login komutunu ekleyin.`,
+        en: `Set VTY line password to "${password}" and login on ${candidate.deviceId}.`,
+      },
+    };
+  }
+  // username-secret
+  const oldCmd = candidate.checkParams?.commandPattern ?? '';
+  const newCmd = oldCmd.replace(USERNAME_SECRET_HASH_RE, `$1 ${password}`);
+  return {
+    ...task,
+    title: {
+      tr: `${candidate.deviceId} komutu: ${newCmd}`,
+      en: `${candidate.deviceId} command: ${newCmd}`,
+    },
+    description: {
+      tr: `${candidate.deviceId} üzerinde "${newCmd}" komutunu çalıştırın.`,
+      en: `Execute "${newCmd}" on ${candidate.deviceId}.`,
+    },
+    checkParams: {
+      ...task.checkParams,
+      commandPattern: newCmd,
+    },
+  };
+}
+
 /**
  * Builds an ExamProject from the wizard candidates the teacher selected.
  * Only selected candidates become tasks; device configs are stripped from
@@ -16,20 +109,25 @@ export function buildExamFromSelection(
   projectData: ProjectData,
   selectedCandidateIds: string[],
   allCandidates: ExamWizardCandidate[],
-  language: 'tr' | 'en'
+  language: 'tr' | 'en',
+  passwordOverrides?: Record<string, string>
 ): ExamProject {
   const isTr = language === 'tr';
   const selected = allCandidates.filter((c) => selectedCandidateIds.includes(c.id));
 
-  let tasks: ExamTask[] = selected.map((candidate) => ({
-    id: candidate.id,
-    title: candidate.title,
-    description: candidate.description,
-    weight: candidate.weight,
-    checkType: candidate.checkType,
-    checkParams: candidate.checkParams,
-    completed: false,
-  }));
+  let tasks: ExamTask[] = selected.map((candidate) => {
+    const baseTask: ExamTask = {
+      id: candidate.id,
+      title: candidate.title,
+      description: candidate.description,
+      weight: candidate.weight,
+      checkType: candidate.checkType,
+      checkParams: candidate.checkParams,
+      completed: false,
+    };
+    const override = passwordOverrides?.[candidate.id];
+    return override ? applyPasswordOverride(baseTask, candidate, override) : baseTask;
+  });
 
   // Smart weight balancing consistent with the auto-convert generator.
   if (tasks.length > 0) {

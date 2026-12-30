@@ -47,6 +47,7 @@ Run this checklist on the actual target platform after producing an artifact.
 - [ ] Add and remove a cable; verify port/link state updates.
 - [ ] Open CLI and run a basic `show` command.
 - [ ] Create a note and verify it remains attached after zoom/pan.
+- [ ] Resize a note from an edge and corner; verify the note changes size without moving the canvas.
 - [ ] Export a PNG and verify dimensions, devices, cables, and notes.
 - [ ] Close and reopen the application without a corrupted project or crash.
 

@@ -12,6 +12,28 @@ import type { ExamProject } from '@/lib/network/examMode';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { ExamWizard } from './examEditor/ExamWizard';
+import { useToast } from '@/hooks/use-toast';
+
+/**
+ * The exam wizard can only extract tasks from a project-shaped JSON
+ * (topology.devices / devices / topology.connections / topology.notes).
+ * Anything else (exam files, arbitrary JSON, empty objects) is rejected
+ * before the wizard is opened.
+ */
+function isExamConvertibleProject(data: unknown): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const record = data as Record<string, unknown>;
+  if (record.isExam === true) return false;
+  const topology = record.topology && typeof record.topology === 'object'
+    ? record.topology as Record<string, unknown>
+    : undefined;
+  const hasDevices =
+    (Array.isArray(topology?.devices) && topology.devices.length > 0) ||
+    (Array.isArray(record.devices) && record.devices.length > 0);
+  const hasConnections = Array.isArray(topology?.connections) && topology.connections.length > 0;
+  const hasNotes = Array.isArray(topology?.notes) && topology.notes.length > 0;
+  return hasDevices || hasConnections || hasNotes;
+}
 
 interface ProjectPickerDialogProps {
   open: boolean;
@@ -61,6 +83,7 @@ export function ProjectPickerDialog({
   const convertInputRef = useRef<HTMLInputElement>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardProjectData, setWizardProjectData] = useState<unknown>(null);
+  const { toast } = useToast();
   const focusSearchInput = useCallback(() => {
     window.setTimeout(() => searchInputRef.current?.focus(), 0);
   }, []);
@@ -256,10 +279,27 @@ export function ProjectPickerDialog({
                     reader.onload = (event) => {
                       try {
                         const projectData = JSON.parse(event.target?.result as string);
+                        if (!isExamConvertibleProject(projectData)) {
+                          toast({
+                            title: language === 'tr' ? 'Uyumsuz Proje Dosyası' : 'Incompatible Project File',
+                            description: language === 'tr'
+                              ? 'Bu JSON dosyası sınav sihirbazı ile uyumlu değil: cihaz veya topoloji verisi bulunamadı.'
+                              : 'This JSON file is not compatible with the exam wizard: no device or topology data found.',
+                            variant: 'destructive',
+                          });
+                          return;
+                        }
                         setWizardProjectData(projectData);
                         setWizardOpen(true);
                       } catch (err) {
                         logger.error('Failed to parse project data for conversion', err);
+                        toast({
+                          title: language === 'tr' ? 'Geçersiz JSON' : 'Invalid JSON',
+                          description: language === 'tr'
+                            ? 'Dosya geçerli bir JSON proje dosyası değil.'
+                            : 'The file is not a valid JSON project file.',
+                          variant: 'destructive',
+                        });
                       }
                     };
                     reader.readAsText(file);

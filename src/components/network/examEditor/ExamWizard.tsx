@@ -16,8 +16,8 @@ import {
 import { Label } from '@/components/ui/label';
 import type { ExamProject } from '@/lib/network/examMode';
 import type { ProjectData } from '@/lib/network/examTypes';
-import { getExamWizardCandidates } from '@/lib/network/examWizardCandidates';
-import { buildExamFromSelection } from '@/lib/network/examWizard';
+import { getConsoleOnlyPcIds, getExamWizardCandidates } from '@/lib/network/examWizardCandidates';
+import { buildExamFromSelection, getCandidatePasswordFieldKind } from '@/lib/network/examWizard';
 
 interface ExamWizardProps {
   projectData: unknown;
@@ -71,12 +71,14 @@ export function ExamWizard({ projectData, language, isOpen, onClose, onFinish }:
 
   const [candidates, setCandidates] = useState<ReturnType<typeof getExamWizardCandidates>>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [passwordOverrides, setPasswordOverrides] = useState<Record<string, string>>({});
   const [deviceIndex, setDeviceIndex] = useState(0);
 
   useEffect(() => {
     if (!isOpen) return;
     const all = getExamWizardCandidates(projectData as ProjectData, language);
     setCandidates(all);
+    const consoleOnlyPcIds = getConsoleOnlyPcIds(projectData as ProjectData);
     // HTTP is an optional PC service. It is shown in the wizard when present,
     // but must not be enabled by default (including its content fields).
     setSelectedIds(new Set(
@@ -86,6 +88,10 @@ export function ExamWizard({ projectData, language, isOpen, onClose, onFinish }:
           // only from meaningful project settings, with known zero-device
           // defaults explicitly excluded here.
           if (candidate.deviceType === 'pc' && candidate.category === 'service' && candidate.checkParams?.configKey?.startsWith('services.http')) return false;
+          if (consoleOnlyPcIds.has(candidate.deviceId) && (
+            candidate.checkParams?.configKey === `pc.${candidate.deviceId}.ip` ||
+            candidate.checkParams?.configKey === `pc.${candidate.deviceId}.ipConfigMode`
+          )) return false;
           // A DHCP-configured PC must not also start with its static IP task
           // selected. The task remains visible so it can be chosen manually.
           if (candidate.deviceType === 'pc' && candidate.checkParams?.configKey === `pc.${candidate.deviceId}.ip`) {
@@ -98,6 +104,7 @@ export function ExamWizard({ projectData, language, isOpen, onClose, onFinish }:
         })
         .map((c) => c.id)
     ));
+    setPasswordOverrides({});
     setDeviceIndex(0);
   }, [isOpen, projectData, language]);
 
@@ -167,9 +174,9 @@ export function ExamWizard({ projectData, language, isOpen, onClose, onFinish }:
 
   const handleFinish = useCallback(() => {
     if (selectedCount === 0) return;
-    const exam = buildExamFromSelection(projectData as ProjectData, Array.from(selectedIds), candidates, language);
+    const exam = buildExamFromSelection(projectData as ProjectData, Array.from(selectedIds), candidates, language, passwordOverrides);
     onFinish(exam);
-  }, [selectedCount, projectData, selectedIds, candidates, language, onFinish]);
+  }, [selectedCount, projectData, selectedIds, candidates, language, passwordOverrides, onFinish]);
 
   const handleSkipAll = useCallback(() => {
     setSelectedIds(new Set(candidates.map((c) => c.id)));
@@ -285,26 +292,41 @@ export function ExamWizard({ projectData, language, isOpen, onClose, onFinish }:
                   {currentDeviceCandidates.map((c) => {
                     const cat = CATEGORY_LABELS[c.category];
                     const isSelected = selectedIds.has(c.id);
+                    const passwordFieldKind = getCandidatePasswordFieldKind(c);
                     return (
-                      <div key={c.id} className="flex items-start gap-2">
-                        <input
-                          type="checkbox"
-                          id={`wizard-${c.id}`}
-                          checked={isSelected}
-                          onChange={() => toggleCandidate(c.id)}
-                          className="mt-1 w-3.5 h-3.5 rounded border-secondary-600 bg-secondary-950 text-accent-500 focus:ring-accent-500 shrink-0"
-                        />
-                        <div className="text-sm leading-snug">
-                          <label htmlFor={`wizard-${c.id}`} className={`cursor-pointer select-none ${isSelected ? 'text-accent-300 font-bold' : 'text-secondary-300'}`}>
-                            {c.title[isTr ? 'tr' : 'en']}
-                          </label>
-                          <p className="text-[10px] leading-tight mt-0.5 opacity-60">
-                            {c.description[isTr ? 'tr' : 'en']}
-                          </p>
-                          <span className="text-[10px] font-mono opacity-40 mt-0.5 block">
-                            {cat ? (isTr ? cat.tr : cat.en) : c.category} · {c.weight} puan
-                          </span>
+                      <div key={c.id} className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0 flex-1">
+                          <input
+                            type="checkbox"
+                            id={`wizard-${c.id}`}
+                            checked={isSelected}
+                            onChange={() => toggleCandidate(c.id)}
+                            className="mt-1 w-3.5 h-3.5 rounded border-secondary-600 bg-secondary-950 text-accent-500 focus:ring-accent-500 shrink-0"
+                          />
+                          <div className="text-sm leading-snug min-w-0">
+                            <label htmlFor={`wizard-${c.id}`} className={`cursor-pointer select-none ${isSelected ? 'text-accent-300 font-bold' : 'text-secondary-300'}`}>
+                              {c.title[isTr ? 'tr' : 'en']}
+                            </label>
+                            <p className="text-[10px] leading-tight mt-0.5 opacity-60 break-all">
+                              {c.description[isTr ? 'tr' : 'en']}
+                            </p>
+                            <span className="text-[10px] font-mono opacity-40 mt-0.5 block">
+                              {cat ? (isTr ? cat.tr : cat.en) : c.category} · {c.weight} puan
+                            </span>
+                          </div>
                         </div>
+                        {passwordFieldKind && (
+                          <div className="w-full sm:w-44 pl-5 sm:pl-0 shrink-0">
+                            <input
+                              type="text"
+                              value={passwordOverrides[c.id] ?? ''}
+                              onChange={(e) => setPasswordOverrides((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                              placeholder={isTr ? 'Düz metin parola' : 'Plaintext password'}
+                              aria-label={isTr ? `${c.title.tr} parolası` : `${c.title.en} password`}
+                              className="w-full px-2 py-1 text-xs rounded-md border border-secondary-700 bg-secondary-950 text-secondary-100 placeholder:text-secondary-500 focus:outline-none focus:ring-1 focus:ring-accent-500"
+                            />
+                          </div>
+                        )}
                       </div>
                     );
                   })}

@@ -1,5 +1,9 @@
 import { ProjectData, ProjectDevice, DeviceState, DevicePort, ExamTask } from './examTypes';
 import { extractCliCommandsFromNotes, extractPcConfigsFromNotes, extractConnectionsFromNotes } from './examNoteExtractors';
+import { examRunningConfigCommands } from './examRunningConfig';
+import { groupRunningConfigCommands } from './examRunningConfigGrouper';
+import { normalizePortId } from './portUtils';
+import { getDhcpServicePoolFieldTasks, getCliDhcpPoolFields } from './examDhcpPoolFields';
 
 type ServiceValue = Record<string, unknown>;
 
@@ -31,6 +35,8 @@ function deviceLabel(device: ProjectDevice | undefined, state: DeviceState | und
   return state?.hostname || device?.name || fallbackId;
 }
 
+const seenCandidateKeys = new Set<string>();
+
 function addCandidate(
   candidates: ExamWizardCandidate[],
   deviceId: string,
@@ -43,6 +49,16 @@ function addCandidate(
   params: ExamTask['checkParams'],
   weight = 1
 ) {
+  const taskParams: ExamTask['checkParams'] = (type === 'command' || type === 'config') && deviceId !== 'note-cmd'
+    ? { ...params, targetDeviceId: params?.targetDeviceId || deviceId }
+    : params;
+  // Identical check parameters produce the same graded task; keep only the
+  // first occurrence so per-port repeats (e.g. `switchport access vlan 14`
+  // on eight ports) do not flood the wizard.
+  const dedupeKey = `${deviceId}|${type}|${JSON.stringify(taskParams)}`;
+  if (seenCandidateKeys.has(dedupeKey)) return;
+  seenCandidateKeys.add(dedupeKey);
+
   candidates.push({
     id: `wizard-${deviceId}-${category}-${candidates.filter((c) => c.deviceId === deviceId && c.category === category).length}`,
     deviceId,
@@ -52,11 +68,28 @@ function addCandidate(
     title,
     description,
     checkType: type,
-    checkParams: (type === 'command' || type === 'config') && deviceId !== 'note-cmd'
-      ? { ...params, targetDeviceId: params?.targetDeviceId || deviceId }
-      : params,
+    checkParams: taskParams,
     weight,
   });
+}
+
+/**
+ * IDs of PCs whose only links are console cables. They are management
+ * terminals, so their IP tasks should not be preselected.
+ */
+export function getConsoleOnlyPcIds(projectData: ProjectData): Set<string> {
+  const connections: Array<{ sourceDeviceId: string; targetDeviceId: string; cableType?: string }> =
+    projectData.topology?.connections ?? [];
+  const devices: Array<ProjectDevice & { wifi?: { enabled?: boolean } }> = projectData.topology?.devices ?? [];
+  return new Set(
+    devices
+      .filter((device) => {
+        if (device.type !== 'pc' || device.wifi?.enabled) return false;
+        const links = connections.filter((c) => c.sourceDeviceId === device.id || c.targetDeviceId === device.id);
+        return links.length > 0 && links.every((c) => c.cableType === 'console');
+      })
+      .map((device) => device.id)
+  );
 }
 
 /**
@@ -66,6 +99,7 @@ function addCandidate(
  */
 export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr' | 'en'): ExamWizardCandidate[] {
   const candidates: ExamWizardCandidate[] = [];
+  seenCandidateKeys.clear();
 
   const topologyDevices = Array.isArray(projectData.topology?.devices) ? projectData.topology.devices : [];
   const stateDevices = Array.isArray(projectData.devices) ? projectData.devices : [];
@@ -178,6 +212,61 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
 
     // 4. Interface IPs, Wi-Fi, port configs (switch / router state ports)
     if (devState?.ports) {
+      const accessVlanPorts = new Map<string, DevicePort[]>();
+      Object.values(devState.ports).forEach((p: DevicePort) => {
+        if (p.mode === 'access' && p.vlan && p.vlan !== 1 && ![1002, 1003, 1004, 1005].includes(p.vlan)) {
+          const key = `switchport access vlan ${p.vlan}`;
+          accessVlanPorts.set(key, [...(accessVlanPorts.get(key) ?? []), p]);
+        }
+      });
+      const groupedAccessVlanPorts = new Set<string>();
+      accessVlanPorts.forEach((ports, commandPattern) => {
+        const parsed = ports
+          .map((port) => ({ port, id: normalizePortId(port.id) }))
+          .filter((entry): entry is { port: DevicePort; id: string } => !!entry.id)
+          .map((entry) => {
+            const match = entry.id.match(/^(fa|gi)(\d+(?:\/\d+)*)\/(\d+)$/);
+            return match ? { ...entry, family: match[1], module: match[2], index: Number(match[3]) } : null;
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+          .sort((a, b) => a.family.localeCompare(b.family) || a.module.localeCompare(b.module) || a.index - b.index);
+        const runs: typeof parsed[] = [];
+        for (const entry of parsed) {
+          const currentRun = runs[runs.length - 1];
+          const previous = currentRun?.[currentRun.length - 1];
+          if (previous && previous.family === entry.family && previous.module === entry.module && previous.index + 1 === entry.index) {
+            currentRun.push(entry);
+          } else {
+            runs.push([entry]);
+          }
+        }
+        runs.filter((run) => run.length >= 2).forEach((run) => {
+          const first = run[0];
+          const last = run[run.length - 1];
+          const longPrefix = first.family === 'fa' ? 'FastEthernet' : 'GigabitEthernet';
+          const startPort = `${first.family}${first.module}/${first.index}`;
+          const endPort = `${last.family}${last.module}/${last.index}`;
+          const rangeSpec = `${startPort} - ${last.index}`;
+          const longRangeSpec = `${longPrefix}${first.module}/${first.index} - ${last.index}`;
+          const description = {
+            tr: `${deviceId} cihazında ${first.port.id} - ${last.port.id} portlarını VLAN ${first.port.vlan}'a atayın.`,
+            en: `Assign ports ${first.port.id} - ${last.port.id} on ${deviceId} to VLAN ${first.port.vlan}.`,
+          };
+          addCandidate(candidates, deviceId, group, label, 'port',
+            { tr: `${first.port.id} - ${last.port.id} VLAN ${first.port.vlan}`, en: `${first.port.id} - ${last.port.id} VLAN ${first.port.vlan}` },
+            description,
+            'command', { commandPattern: `interface range ${rangeSpec}|interface range ${longRangeSpec}` });
+          addCandidate(candidates, deviceId, group, label, 'port',
+            { tr: `${first.port.id} - ${last.port.id} VLAN komutu`, en: `${first.port.id} - ${last.port.id} VLAN command` },
+            { tr: `${deviceId} üzerinde "${commandPattern}" komutunu ${startPort}-${endPort} aralığındaki portlara uygulayın.`, en: `Apply "${commandPattern}" to ports ${startPort}-${endPort} on ${deviceId}.` },
+            'command', { commandPattern });
+          run.forEach(({ port }) => {
+            groupedAccessVlanPorts.add(port.id);
+            groupedAccessVlanPorts.add(normalizePortId(port.id) || port.id.toLowerCase());
+          });
+        });
+      });
+
       Object.values(devState.ports).forEach((p: DevicePort) => {
         if (p.ipAddress && p.ipAddress !== '0.0.0.0' && !p.isSubinterface) {
           addCandidate(candidates, deviceId, group, label, 'interface',
@@ -215,7 +304,7 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
               'config', { configKey: `ports.${p.id}.allowedVlans`, configValue: allowed });
           }
         }
-        if (extendedPort.mode === 'access' && extendedPort.vlan && extendedPort.vlan !== 1 && extendedPort.vlan !== 1002 && extendedPort.vlan !== 1003 && extendedPort.vlan !== 1004 && extendedPort.vlan !== 1005) {
+        if (extendedPort.mode === 'access' && extendedPort.vlan && extendedPort.vlan !== 1 && extendedPort.vlan !== 1002 && extendedPort.vlan !== 1003 && extendedPort.vlan !== 1004 && extendedPort.vlan !== 1005 && !groupedAccessVlanPorts.has(p.id) && !groupedAccessVlanPorts.has(normalizePortId(p.id) || p.id.toLowerCase())) {
           addCandidate(candidates, deviceId, group, label, 'port',
             { tr: `${p.id} VLAN ${extendedPort.vlan}`, en: `${p.id} VLAN ${extendedPort.vlan}` },
             { tr: `${deviceId} cihazının ${p.id} portunu VLAN ${extendedPort.vlan}'a atayın.`, en: `Assign ${deviceId} port ${p.id} to VLAN ${extendedPort.vlan}.` },
@@ -243,13 +332,15 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
     }
 
     // 5. DHCP pools
-    const dhcpPools = devState?.dhcpPools as Record<string, { network: string }> | undefined;
+    const dhcpPools = devState?.dhcpPools as Record<string, Record<string, unknown>> | undefined;
     if (dhcpPools) {
       Object.entries(dhcpPools).forEach(([name, pool]) => {
-        addCandidate(candidates, deviceId, group, label, 'dhcp',
-          { tr: `DHCP Havuzu: ${name}`, en: `DHCP Pool: ${name}` },
-          { tr: `${deviceId} üzerinde "${name}" isminde, ${pool.network} ağını dağıtan bir DHCP havuzu oluşturun.`, en: `Create a DHCP pool named "${name}" on ${deviceId} for network ${pool.network}.` },
-          'config', { configKey: `dhcpPools.${name}.network`, configValue: pool.network });
+        getCliDhcpPoolFields(pool).forEach(({ field, label: fieldLabel, value }) => {
+          addCandidate(candidates, deviceId, group, label, 'dhcp',
+            { tr: `DHCP Havuzu ${name} - ${fieldLabel.tr}`, en: `DHCP Pool ${name} - ${fieldLabel.en}` },
+            { tr: `${deviceId} üzerinde "${name}" DHCP havuzunun ${fieldLabel.tr.toLowerCase()} ayarını yapılandırın.`, en: `Configure the ${fieldLabel.en.toLowerCase()} setting of DHCP pool "${name}" on ${deviceId}.` },
+            'config', { configKey: `dhcpPools.${name}.${field}`, configValue: value });
+        });
       });
     }
 
@@ -281,6 +372,22 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
           if (Array.isArray(value)) {
             value.forEach((item) => {
               if (!item || typeof item !== 'object') return;
+              // DHCP pools carry several independent settings (name, range,
+              // mask, max users, gateway, DNS) — grade each field separately.
+              if (serviceName === 'dhcp' && property === 'pools') {
+                const pool = item as Record<string, unknown>;
+                const poolName = String(pool.poolName ?? pool.name ?? '');
+                getDhcpServicePoolFieldTasks(pool).forEach(({ label: fieldLabel, configValue }) => {
+                  addCandidate(candidates, deviceId, group, label, 'service',
+                    { tr: `DHCP ${poolName} ${fieldLabel.tr}`, en: `DHCP ${poolName} ${fieldLabel.en}` },
+                    {
+                      tr: `${deviceId} DHCP havuzu "${poolName}" için ${fieldLabel.tr.toLowerCase()} ayarını yapılandırın.`,
+                      en: `Configure ${fieldLabel.en.toLowerCase()} for DHCP pool "${poolName}" on ${deviceId}.`,
+                    },
+                    'config', { configKey: `services.${serviceName}.${property}`, configValue: [configValue] });
+                });
+                return;
+              }
               const itemLabel = (item as Record<string, unknown>).domain ||
                 (item as Record<string, unknown>).poolName ||
                 (item as Record<string, unknown>).name || property;
@@ -387,14 +494,29 @@ export function getExamWizardCandidates(projectData: ProjectData, _language: 'tr
     // 9. Running config commands
     const runningConfig = devState ? (devState as DeviceState & { runningConfig?: unknown }).runningConfig : undefined;
     if (Array.isArray(runningConfig)) {
-      runningConfig.forEach((rawCommand) => {
-        if (typeof rawCommand !== 'string') return;
-        const command = rawCommand.trim();
+      const emitCommandCandidate = (command: string) => {
         if (!command || command === '!' || command === 'end' || command === 'exit' || command.startsWith('!')) return;
         addCandidate(candidates, deviceId, group, label, 'command',
           { tr: `${deviceId} komutu: ${command}`, en: `${deviceId} command: ${command}` },
           { tr: `${deviceId} üzerinde "${command}" komutunu çalıştırın.`, en: `Execute "${command}" on ${deviceId}.` },
           'command', { commandPattern: command });
+      };
+
+      groupRunningConfigCommands(examRunningConfigCommands(runningConfig, projectData, deviceId)).forEach((entry) => {
+        if (entry.kind === 'range') {
+          // Contiguous ports sharing the same sub-commands collapse into a
+          // single `interface range` task plus one task per shared command.
+          addCandidate(candidates, deviceId, group, label, 'command',
+            { tr: `${entry.firstInterface} - ${entry.lastInterface} arayüz aralığı`, en: `${entry.firstInterface} - ${entry.lastInterface} interface range` },
+            {
+              tr: `${deviceId} cihazında ${entry.firstInterface} - ${entry.lastInterface} arayüzlerini "interface range ${entry.spec}" komutuyla birlikte yapılandırın.`,
+              en: `Configure ${entry.firstInterface} - ${entry.lastInterface} interfaces on ${deviceId} together using "interface range ${entry.spec}".`,
+            },
+            'command', { commandPattern: `interface range ${entry.spec}|interface range ${entry.longSpec}` });
+          entry.commands.forEach(emitCommandCandidate);
+        } else {
+          emitCommandCandidate(entry.command);
+        }
       });
     }
 

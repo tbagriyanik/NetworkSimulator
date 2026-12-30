@@ -1,4 +1,4 @@
-﻿import dynamic from 'next/dynamic';
+import dynamic from 'next/dynamic';
 import { BasarilarimPanel } from '@/components/ui/BasarilarimPanel';
 import type { usePageController } from './usePageController';
 
@@ -144,7 +144,6 @@ export function PageOverlayPanels({
   isCurrentStepReady,
   lastCommand,
   lastOutput,
-  showUnifiedDeviceModal,
   activeDeviceType,
   activeDeviceId,
   state,
@@ -249,7 +248,7 @@ export function PageOverlayPanels({
           lastCommand={lastCommand}
           lastOutput={lastOutput}
           deviceAccessed={
-            showUnifiedDeviceModal
+            activeDeviceId
               ? activeDeviceType === 'switchL2' || activeDeviceType === 'switchL3'
                 ? 'switch'
                 : activeDeviceType === 'router'
@@ -257,7 +256,7 @@ export function PageOverlayPanels({
                 : 'pc'
               : null
           }
-          deviceAccessedId={showUnifiedDeviceModal ? activeDeviceId : null}
+          deviceAccessedId={activeDeviceId || null}
           deviceState={state}
           deviceStates={deviceStates}
           topologyConnections={topologyConnections}
@@ -279,7 +278,7 @@ export function PageOverlayPanels({
           lastCommand={lastCommand}
           lastOutput={lastOutput}
           deviceAccessed={
-            showUnifiedDeviceModal
+            activeDeviceId
               ? activeDeviceType === 'switchL2' || activeDeviceType === 'switchL3'
                 ? 'switch'
                 : activeDeviceType === 'router'
@@ -287,7 +286,7 @@ export function PageOverlayPanels({
                 : 'pc'
               : null
           }
-          deviceAccessedId={showUnifiedDeviceModal ? activeDeviceId : null}
+          deviceAccessedId={activeDeviceId || null}
           deviceState={state}
           deviceStates={deviceStates}
           topologyConnections={topologyConnections}

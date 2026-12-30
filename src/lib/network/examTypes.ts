@@ -28,8 +28,16 @@ interface DevicePort {
 
 interface DeviceState {
   hostname?: string;
+  runningConfig?: string[];
   ports?: Record<string, DevicePort>;
-  dhcpPools?: Record<string, { network: string }>;
+  dhcpPools?: Record<string, {
+    network?: string;
+    subnetMask?: string;
+    defaultRouter?: string;
+    dnsServer?: string;
+    leaseTime?: string;
+    domainName?: string;
+  }>;
   services?: {
     dns?: { enabled: boolean; records?: Array<{ domain: string; address: string }> };
   };

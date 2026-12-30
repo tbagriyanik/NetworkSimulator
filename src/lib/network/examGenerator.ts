@@ -2,6 +2,9 @@ import { ProjectData, ExamProject, ExamTask } from './examTypes';
 import { DevicePort, ProjectDevice } from './examTypes';
 import { extractCliCommandsFromNotes, extractPcConfigsFromNotes, extractConnectionsFromNotes } from './examNoteExtractors';
 import { deterministicIdWithPrefix } from './randomServices';
+import { examRunningConfigCommands } from './examRunningConfig';
+import { groupRunningConfigCommands } from './examRunningConfigGrouper';
+import { getDhcpServicePoolFieldTasks, getCliDhcpPoolFields } from './examDhcpPoolFields';
 
 type ServiceValue = Record<string, unknown>;
 
@@ -49,6 +52,24 @@ function addServiceTasks(
       if (Array.isArray(value)) {
         value.forEach((item) => {
           if (!item || typeof item !== 'object') return;
+          // DHCP pools carry several independent settings (name, range,
+          // mask, max users, gateway, DNS) — grade each field separately.
+          if (serviceName === 'dhcp' && property === 'pools') {
+            const pool = item as Record<string, unknown>;
+            const poolName = String(pool.poolName ?? pool.name ?? '');
+            getDhcpServicePoolFieldTasks(pool).forEach(({ label: fieldLabel, configValue }) => {
+              addTask(deviceId,
+                { tr: `DHCP ${poolName} ${fieldLabel.tr}`, en: `DHCP ${poolName} ${fieldLabel.en}` },
+                {
+                  tr: `${deviceId} DHCP havuzu "${poolName}" için ${fieldLabel.tr.toLowerCase()} ayarını yapılandırın.`,
+                  en: `Configure ${fieldLabel.en.toLowerCase()} for DHCP pool "${poolName}" on ${deviceId}.`,
+                },
+                'config',
+                { configKey: `services.${serviceName}.${property}`, configValue: [configValue] }
+              );
+            });
+            return;
+          }
           const itemLabel = (item as Record<string, unknown>).domain ||
             (item as Record<string, unknown>).poolName ||
             (item as Record<string, unknown>).name || property;
@@ -293,19 +314,21 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
 
       // DHCP Pools
       if (d.state?.dhcpPools) {
-        Object.entries(d.state.dhcpPools).forEach(([name, pool]: [string, { network: string }]) => {
-          addDeviceTask(d.id,
-            { tr: `DHCP Havuzu: ${name}`, en: `DHCP Pool: ${name}` },
-            {
-              tr: `${d.id} üzerinde "${name}" isminde, ${pool.network} ağını dağıtan bir DHCP havuzu oluşturun.`,
-              en: `Create a DHCP pool named "${name}" on ${d.id} for network ${pool.network}.`
-            },
-            'config',
-            {
-              configKey: `dhcpPools.${name}.network`,
-              configValue: pool.network
-            }
-          );
+        Object.entries(d.state.dhcpPools).forEach(([name, pool]: [string, Record<string, unknown>]) => {
+          getCliDhcpPoolFields(pool).forEach(({ field, label: fieldLabel, value }) => {
+            addDeviceTask(d.id,
+              { tr: `DHCP Havuzu ${name} - ${fieldLabel.tr}`, en: `DHCP Pool ${name} - ${fieldLabel.en}` },
+              {
+                tr: `${d.id} üzerinde "${name}" DHCP havuzunun ${fieldLabel.tr.toLowerCase()} ayarını yapılandırın.`,
+                en: `Configure the ${fieldLabel.en.toLowerCase()} setting of DHCP pool "${name}" on ${d.id}.`,
+              },
+              'config',
+              {
+                configKey: `dhcpPools.${name}.${field}`,
+                configValue: value,
+              }
+            );
+          });
         });
       }
 
@@ -333,9 +356,7 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
       // shutdown/no shutdown, protocol subcommands, etc.).
       const runningConfig = (d.state as typeof d.state & { runningConfig?: unknown }).runningConfig;
       if (Array.isArray(runningConfig)) {
-        runningConfig.forEach((rawCommand) => {
-          if (typeof rawCommand !== 'string') return;
-          const command = rawCommand.trim();
+        const emitCommandTask = (command: string) => {
           if (!command || command === '!' || command === 'end' || command === 'exit' || command.startsWith('!')) return;
           addDeviceTask(d.id,
             { tr: `${d.id} komutu: ${command}`, en: `${d.id} command: ${command}` },
@@ -343,6 +364,23 @@ export function generateExamFromProject(projectData: ProjectData, language: 'tr'
             'command',
             { commandPattern: command }
           );
+        };
+
+        groupRunningConfigCommands(examRunningConfigCommands(runningConfig, projectData, d.id)).forEach((entry) => {
+          if (entry.kind === 'range') {
+            addDeviceTask(d.id,
+              { tr: `${entry.firstInterface} - ${entry.lastInterface} arayüz aralığı`, en: `${entry.firstInterface} - ${entry.lastInterface} interface range` },
+              {
+                tr: `${d.id} cihazında ${entry.firstInterface} - ${entry.lastInterface} arayüzlerini "interface range ${entry.spec}" komutuyla birlikte yapılandırın.`,
+                en: `Configure ${entry.firstInterface} - ${entry.lastInterface} interfaces on ${d.id} together using "interface range ${entry.spec}".`,
+              },
+              'command',
+              { commandPattern: `interface range ${entry.spec}|interface range ${entry.longSpec}` }
+            );
+            entry.commands.forEach(emitCommandTask);
+          } else {
+            emitCommandTask(entry.command);
+          }
         });
       }
 

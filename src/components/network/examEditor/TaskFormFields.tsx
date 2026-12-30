@@ -29,7 +29,7 @@ export function TaskFormFields({
         )}>
             {task.checkType === 'command' && (
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold opacity-50 uppercase ml-1">{isTr ? 'Komut Deseni (Regex)' : 'Command Pattern (Regex)'}</label>
+                    <label className="text-[10px] font-bold opacity-50 uppercase ml-1">{isTr ? 'İşlenecek CLI Komutu / Doğrulama Deseni' : 'CLI Command to Run / Validation Pattern'}</label>
                     <div className="flex gap-1">
                         <Input
                             value={task.checkParams?.commandPattern || ''}
@@ -37,7 +37,7 @@ export function TaskFormFields({
                                 checkParams: { ...task.checkParams, commandPattern: e.target.value }
                             })}
                             className="h-7 text-[11px] font-mono flex-1 min-w-0"
-                            placeholder="orn: hostname .+"
+                            placeholder={isTr ? 'Örn: switchport access vlan 20' : 'e.g. switchport access vlan 20'}
                         />
                         <Select
                             value=""
@@ -59,6 +59,11 @@ export function TaskFormFields({
                             </SelectContent>
                         </Select>
                     </div>
+                    <p className="px-1 text-[10px] opacity-60">
+                        {isTr
+                            ? 'Öğrencinin çalıştırması gereken CLI komutu veya doğrulamada aranacak desen. "|" ile ayrılan seçenekler alternatif kabul edilir.'
+                            : 'The CLI command students must run, or the pattern used to validate it. Separate alternatives with "|" .'}
+                    </p>
                 </div>
             )}
 

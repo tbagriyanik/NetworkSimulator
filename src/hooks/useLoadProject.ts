@@ -11,6 +11,21 @@ import { useAppStore } from '@/lib/store/appStore';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB limit
 
+/**
+ * Project files saved by the app always contain a `topology` object and/or a
+ * `devices` array. Anything else (arrays, primitives, arbitrary JSON) is not
+ * a loadable project and must be rejected instead of silently opening an
+ * empty canvas.
+ */
+function isOpenableProjectData(data: unknown): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const record = data as Record<string, unknown>;
+  return (
+    (record.topology !== undefined && record.topology !== null && typeof record.topology === 'object') ||
+    Array.isArray(record.devices)
+  );
+}
+
 export function useLoadProject({
   loadProjectData,
   setHasUnsavedChanges,
@@ -74,37 +89,56 @@ export function useLoadProject({
 
           if (file.name.endsWith('.exam')) {
             projectData = decryptExamData(content);
-            if (projectData) {
-              const exam = projectData as ExamProject;
-              
-              // Verify exam integrity hash if present
-              if (exam.integrityHash && !verifyExamIntegrity(exam)) {
-                toast({
-                  title: language === 'tr' ? 'Uyarı: Dosya Değiştirilmiş Olabilir' : 'Warning: File Integrity Alert',
-                  description: language === 'tr' ? 'Sınav dosyasının bütünlük doğrulaması başarısız oldu.' : 'Exam file integrity check failed.',
-                  variant: 'destructive',
-                });
-              }
-
-              setIsExamLoadedFromFile(true);
-              closeGuidedMode();
-              startExamProject(exam);
-              loadProjectData(exam.data);
-              const examTitleStr = typeof exam.title === 'string'
-                ? exam.title
-                : (language === 'tr' ? exam.title.tr : exam.title.en);
-
-              setHasUnsavedChanges(false);
-              setProjectName(examTitleStr);
+            const decryptedExam = projectData as ExamProject | null;
+            if (!decryptedExam || typeof decryptedExam !== 'object' || !Array.isArray(decryptedExam.tasks)) {
               toast({
-                title: language === 'tr' ? 'Sınav Modu Başlatıldı' : 'Exam Mode Started',
-                description: examTitleStr,
+                title: language === 'tr' ? 'Bozuk Sınav Dosyası' : 'Corrupted Exam File',
+                description: language === 'tr'
+                  ? 'Sınav dosyası okunamadı veya bozulmuş. Dosya başka bir uygulamadan dışa aktarılmış ya da hasar görmüş olabilir.'
+                  : 'The exam file could not be read or is corrupted. It may have been exported by another application or damaged.',
+                variant: 'destructive',
               });
               return;
             }
+            const exam = decryptedExam;
+
+            // Verify exam integrity hash if present
+            if (exam.integrityHash && !verifyExamIntegrity(exam)) {
+              toast({
+                title: language === 'tr' ? 'Uyarı: Dosya Değiştirilmiş Olabilir' : 'Warning: File Integrity Alert',
+                description: language === 'tr' ? 'Sınav dosyasının bütünlük doğrulaması başarısız oldu.' : 'Exam file integrity check failed.',
+                variant: 'destructive',
+              });
+            }
+
+            setIsExamLoadedFromFile(true);
+            closeGuidedMode();
+            startExamProject(exam);
+            loadProjectData(exam.data);
+            const examTitleStr = typeof exam.title === 'string'
+              ? exam.title
+              : (language === 'tr' ? exam.title.tr : exam.title.en);
+
+            setHasUnsavedChanges(false);
+            setProjectName(examTitleStr);
+            toast({
+              title: language === 'tr' ? 'Sınav Modu Başlatıldı' : 'Exam Mode Started',
+              description: examTitleStr,
+            });
+            return;
           }
 
           projectData = safeParse<unknown>(content);
+          if (!isOpenableProjectData(projectData)) {
+            toast({
+              title: t.invalidProjectFile,
+              description: language === 'tr'
+                ? 'Bu dosya geçerli bir ağ projesi JSON\'u değil (topoloji/cihaz verisi bulunamadı).'
+                : 'This file is not a valid network project JSON (no topology/device data found).',
+              variant: "destructive",
+            });
+            return;
+          }
           if (loadProjectData(projectData)) {
             setHasUnsavedChanges(false);
             const loadedName = file.name.replace(/\.[^/.]+$/, '');

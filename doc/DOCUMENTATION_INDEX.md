@@ -1,13 +1,13 @@
 # 📚 Dokümantasyon İndeksi
 
-Bu indeks, Network Simulator projesinin tüm dokümantasyon dosyalarını ve içeriklerini listeler. Güncel sürüm: **v7.9.0**.
+Bu indeks, Network Simulator projesinin tüm dokümantasyon dosyalarını ve içeriklerini listeler. Güncel sürüm: **v8.0.0**.
 
 ---
 
 ## 📖 Dokümantasyon Dosyaları
 
 ### 🚀 [training/ProjeOzellikleri.md](training/ProjeOzellikleri.md)
-**Amaç**: Sürüm Özellikleri, projeden sınava tam işlev aktarımı, güvenilir proje kaydı, Çift Dilli Senkronizasyon (TR/ENG), Açık/Koyu Tema Kontrastı, Mobil/Responsive Uyumluluk & Ağ Simülasyonu (v7.9.0)
+**Amaç**: Sürüm Özellikleri, projeden sınava tam işlev aktarımı, güvenilir proje kaydı, Çift Dilli Senkronizasyon (TR/ENG), Açık/Koyu Tema Kontrastı, Mobil/Responsive Uyumluluk & Ağ Simülasyonu (v8.0.0)
 **Okuma Süresi**: 15 dakika  
 **İçerik**:
 - Otomatik Topoloji Üretimi & Canlı Sanal İmleç Simülasyon Motoru (`usePageTopologyActions.ts`, `VirtualCursorOverlay.tsx`)

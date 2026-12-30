@@ -1,7 +1,15 @@
 # 📅 Network Simulator — Proje Geçmişi
 
+## v8.0.0 — 2026-12-30
+
+- **🔌 Sihirbazda konsol PC'leri:** Yalnızca konsol kablosuyla bağlı PC'lerin IP yapılandırma ve IP alma modu görevleri varsayılan olarak seçili gelmez; istenirse elle seçilebilir.
+- **📦 Sürüm 8.0.0:** Ana sürüm yükseltmesi; tüm sürüm referansları 7.9.x'ten 8.0.0'a güncellendi.
+
 ## v7.9.1 — 2026-12-30
 
+- **🔌 Sihirbazda konsol PC'leri:** Yalnızca konsol kablosuyla bağlı PC'lerin IP yapılandırma ve IP alma modu görevleri varsayılan olarak seçili gelmez; istenirse elle seçilebilir.
+- **📝 Sınav Editörü CLI Açıklaması:** Komut adımlarındaki alan etiketi, öğrencinin çalıştıracağı CLI komutu veya doğrulama deseni olarak netleştirildi; `|` ile belirtilen alternatiflerin açıklaması eklendi.
+- **🗒️ Not Yeniden Boyutlandırma / Tuval Pan Ayrımı:** Not kenar ve köşe tutamaçları için mouse/touch olayları canvas pan handler'ına yayılmaz; resize tutamacından sürükleme yalnızca notu boyutlandırır.
 - **🧹 Repo hijyeni:** `.wrangler/state` altındaki Miniflare SQLite önbellek dosyaları git takibinden çıkarıldı ve `.gitignore`'a `/.wrangler/` eklendi.
 - **🧪 Sınav sihirbazı test kapsamı:** `examWizardCandidates`/`examWizard` için VLAN, port (trunk/access/routed/WLAN), DHCP havuzu, servis, güvenlik, statik rota, yönlendirme protokolü, `runningConfig`, not-komutu ve bağlantı adayları ile `buildExamFromSelection` seçim/ ağırlık/temizleme davranışları test edildi. `stripProjectConfigsForExam` ve `generateExamFromProject` uç durumları için ayrı test dosyası eklendi; öğrenciye yapılandırma sızmadığı doğrulandı.
 - **🩺 Ağ Doğrulama & BGP Açıklayıcısı geri getirildi:** v7.9'da kaldırılan `AssertionPanelModal` (kullanıcı tanımlı assertion kuralları) ve `BgpBestPathExplainerModal` (12 adımlı BGP best-path karar açıklayıcısı) bileşenleri geri yüklendi ve `NetworkDiagnosticsModal` içindeki "Özel Assertion Kuralları" / "BGP En İyi Yol Açıklayıcı" düğmeleriyle tanı penceresine bağlandı. Önceki sürüm notlarındaki bu bileşen referansları bu sürümle birlikte yeniden geçerli.

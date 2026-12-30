@@ -44,8 +44,8 @@ Depoda `.github/workflows/release.yml` iş akışı bulunmaktadır. Yeni bir sü
 
 ```bash
 git add .
-git commit -m "chore: release v7.9.0"
-git tag v7.9.0
+git commit -m "chore: release v8.0.0"
+git tag v8.0.0
 git push origin main --tags
 ```
 

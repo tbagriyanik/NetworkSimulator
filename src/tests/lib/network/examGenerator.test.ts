@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateExamFromProject, stripProjectConfigsForExam } from '@/lib/network/examGenerator';
 import type { ProjectData } from '@/lib/network/examTypes';
+import { getExamWizardCandidates } from '@/lib/network/examWizardCandidates';
 
 const configuredProject = {
   version: '1.0',
@@ -114,6 +115,75 @@ describe('stripProjectConfigsForExam', () => {
 });
 
 describe('generateExamFromProject — edge cases', () => {
+  it('omits unchanged line timeouts and generated global defaults but retains changed settings', () => {
+    const project: ProjectData = {
+      devices: [{ id: 'switch-1', type: 'switchL2', state: {
+        runningConfig: [
+          'version 15.0', 'no service pad', 'service timestamps debug datetime msec',
+          'service timestamps log datetime msec', 'spanning-tree mode pvst',
+          'line con 0', ' exec-timeout 10 0', '!',
+          'line vty 0 4', ' password cisco', ' exec-timeout 15 0', '!',
+          'line vty 5 15', ' exec-timeout 10', '!',
+          'spanning-tree mode rapid-pvst',
+        ],
+      } }],
+      topology: { devices: [{ id: 'switch-1', type: 'switchL2' }], connections: [] },
+    };
+    for (const items of [generateExamFromProject(project, 'en').tasks, getExamWizardCandidates(project, 'en')]) {
+      const commands = items.map((item) => item.checkParams?.commandPattern);
+      expect(commands).not.toContain('exec-timeout 10 0');
+      expect(commands).not.toContain('exec-timeout 10');
+      expect(commands).not.toContain('line con 0');
+      expect(commands).not.toContain('line vty 5 15');
+      expect(commands).not.toContain('version 15.0');
+      expect(commands).not.toContain('no service pad');
+      expect(commands).not.toContain('service timestamps debug datetime msec');
+      expect(commands).not.toContain('service timestamps log datetime msec');
+      expect(commands).not.toContain('spanning-tree mode pvst');
+      expect(commands).toContain('line vty 0 4');
+      expect(commands).toContain('password cisco');
+      expect(commands).toContain('exec-timeout 15 0');
+      expect(commands).toContain('spanning-tree mode rapid-pvst');
+    }
+  });
+
+  it('omits default commands for disconnected physical ports in both conversion paths', () => {
+    const project: ProjectData = {
+      devices: [{ id: 'switch-1', type: 'switchL2', state: {
+        runningConfig: [
+          'interface GigabitEthernet0/2', ' switchport mode dynamic auto', ' no shutdown', '!',
+          'interface GigabitEthernet0/1', ' switchport mode dynamic auto', ' no shutdown', '!',
+          'interface FastEthernet0/3', ' description reserved', ' no shutdown', '!',
+          'interface Vlan1', ' no shutdown', '!', 'hostname SW1',
+        ],
+      } }],
+      topology: {
+        devices: [{ id: 'switch-1', type: 'switchL2' }],
+        connections: [{ sourceDeviceId: 'pc-1', sourcePort: 'eth0', targetDeviceId: 'switch-1', targetPort: 'gi0/1', cableType: 'straight', active: false }],
+      },
+    };
+    const generated = generateExamFromProject(project, 'en').tasks;
+    const candidates = getExamWizardCandidates(project, 'en');
+    for (const items of [generated, candidates]) {
+      const commands = items.map((item) => item.checkParams?.commandPattern);
+      expect(commands).not.toContain('interface GigabitEthernet0/2');
+      expect(commands).toContain('interface GigabitEthernet0/1');
+      expect(commands).toContain('switchport mode dynamic auto');
+      expect(commands).toContain('interface FastEthernet0/3');
+      expect(commands).toContain('description reserved');
+      expect(commands).toContain('interface Vlan1');
+      expect(commands).toContain('no shutdown');
+      expect(commands).toContain('hostname SW1');
+    }
+    const disconnectedOnly = { ...project, topology: { ...project.topology!, connections: [] } };
+    for (const items of [generateExamFromProject(disconnectedOnly, 'en').tasks, getExamWizardCandidates(disconnectedOnly, 'en')]) {
+      const commands = items.map((item) => item.checkParams?.commandPattern);
+      expect(commands).not.toContain('switchport mode dynamic auto');
+      expect(commands).not.toContain('interface GigabitEthernet0/1');
+      expect(commands.filter((command) => command === 'no shutdown')).toHaveLength(1);
+    }
+  });
+
   it('returns an empty exam for an empty project', () => {
     const exam = generateExamFromProject({} as ProjectData, 'en');
     expect(exam.isExam).toBe(true);

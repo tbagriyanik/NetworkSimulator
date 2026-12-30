@@ -68,9 +68,15 @@ export const checkStepCompletion = (
 
       const patterns = step.checkParams.commandPattern.split('|');
       const lastCmd = context.lastCommand.toLowerCase().trim();
+      const compact = (value: string) => value.replace(/\s+/g, '');
+      const lastCmdCompact = compact(lastCmd);
       return patterns.some(pattern => {
         const pat = pattern.toLowerCase().trim();
-        return lastCmd.startsWith(pat) || lastCmd.includes(pat);
+        if (lastCmd.startsWith(pat) || lastCmd.includes(pat)) return true;
+        // Whitespace-insensitive fallback so "interface range fa0/1 - 8"
+        // still satisfies a pattern written as "interface range fa0/1-8".
+        const patCompact = compact(pat);
+        return patCompact.length > 0 && lastCmdCompact.includes(patCompact);
       });
     }
 

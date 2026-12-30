@@ -1,12 +1,13 @@
 # Network Simulator
 
-![Version](https://img.shields.io/badge/version-7.9.0-blue)
+![Version](https://img.shields.io/badge/version-8.0.0-blue)
 ![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)
 ![FOSS](https://img.shields.io/badge/FOSS-Free%20Open%20Source-brightgreen)
-![Total Lines](https://img.shields.io/badge/total--lines-~255k-lightgrey)
+![Total Lines](https://img.shields.io/badge/total--lines-~256k-lightgrey)
+![Tests](https://img.shields.io/badge/tests-2338-green)
 
 A comprehensive, client-side, browser-based network simulator for learning switching, routing, wireless, security, IoT, CLI terminal workflows.
 
@@ -74,6 +75,7 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 - **🐍 Python Yorumlayıcısı, Dosya & GUI/Ses/3D İşlemleri:** PC terminalinde OOP, Decorator, Generator, `open()` ile sanal dosya I/O; `tkinter`/`form` ile görsel pencereli form uygulamaları; Web Audio API tabanlı dinamik nota/akor/müzik ve ses efekti (`audio`/`music`/`synth`) sentezleme; `scene3d`/`three3d` ile interaktif 3D sahne, katı geometri (CSG) ve ışıklandırma motoru; soket ağ programlama.
 - **🖼️ Masaüstü (Tauri) WebView Tuval Düzeltmeleri:** Tuval görünümü artık SVG `transform` özniteliğiyle uygulanıyor; macOS (WKWebView) ve Linux (WebKitGTK) üzerinde `foreignObject` notlarının cihaz/kablolardan kopması giderildi. Fare ve dokunmatik kaydırmalar tuval yerel koordinatlarına çevrildiği için paketlenmiş masaüstü yerleşimlerinde imleç kayması yaşanmıyor; fare ile kaydırma bırakıldığı anda dururken dokunmatik inertia korunuyor.
 - **🖱️ Etkileşim ve Export Tutarlılığı:** Cihaz gövdelerinin tamamı tıklanabilir; cihaz pencereleri `Alt + sol tık + sürükle` ile taşınabilir. PNG export, canlı topolojinin kablo eğrilerini, paralel kablo ofsetlerini, kablosuz dalga çizimlerini ve Inria Sans fontunu kullanır.
+- **🗒️ Not Yeniden Boyutlandırma:** Tuval notlarının kenar ve köşe tutamaçları boyutlandırma hareketini kendileri işler; bu sürükleme tuval pan hareketini başlatmaz.
 - **🎨 Çift Kademeli Grafik & Performans Modu (High / Low):** Yüksek grafik modunda modern `radial-gradient` ambiyans ışık havuzları, neon parıltı çizgileri ve `backdrop-blur-xl` cam efekti; düşük grafik modunda eski veya zayıf donanımlar için tüm gölgeleri, filtreleri, saydamlıkları ve animasyonları kapatan tam sıfır efektli (Zero Effects) flat 2D performans modu.
 - **🔒 Firewall Stateful SPI & Pipeline İyileştirmeleri:** Conntrack SPI enforcement artık yalnızca firewall tipi cihazlarda aktif; router ve switch'ler paketleri geçirir ve sessizce takip eder. DHCP Relay Engine (`dhcpRelayEngine.ts`) temizlendi; `DhcpHeader` tabanlı `giaddr` + Option 82 işlemesi ile 233 test dosyası, 2096 test tamamı başarılı.
 
@@ -87,11 +89,11 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 
 | Metrik / Metric | Değer / Value |
 | --- | --- |
-| Version / Sürüm | 7.9.0 |
-| Total Lines / Toplam Satır (`src/`) | ~255,345 |
-| Source Files / Kaynak Dosya | 1192 |
-| Test Files / Test Dosyaları | 251 |
-| Tests / Testler | 2250 |
+| Version / Sürüm | 8.0.0 |
+| Total Lines / Toplam Satır (`src/`) | ~256,142 |
+| Source Files / Kaynak Dosya | 1196 |
+| Test Files / Test Dosyaları | 257 |
+| Tests / Testler | 2338 |
 | Documentation Files / Dokümantasyon Dosya | 26 |
 | Example Projects / Örnek Proje | 49 |
 | Guided Lessons / Rehberli Ders | 19 |

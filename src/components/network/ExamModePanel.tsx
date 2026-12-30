@@ -434,7 +434,7 @@ export function ExamModePanel({
                 {/* Task Search */}
                 <div className="relative w-full">
                   <Input
-                    type="search"
+                    type="text"
                     value={taskSearchQuery}
                     onChange={(e) => setTaskSearchQuery(e.target.value)}
                     placeholder={language === 'tr' ? 'Görevlerde ara...' : 'Search tasks...'}

@@ -170,9 +170,10 @@ export function useTopologyMouse(props: UseTopologyMouseProps) {
     // Note headers own the drag gesture. Never start canvas panning for the
     // same pointer-down, even if the event reaches the canvas layer.
     const isOnNoteHeader = !!targetEl.closest('[data-note-header]');
+    const isOnNoteResizeHandle = !!targetEl.closest('[data-note-resize]');
     const isOnEditable = targetEl.tagName === 'TEXTAREA' || targetEl.tagName === 'INPUT' || targetEl.isContentEditable;
 
-    if (isOnNoteHeader || isOnNote) return;
+    if (isOnNoteHeader || isOnNote || isOnNoteResizeHandle) return;
 
     if (e.button === 0 && !isOnDevice && !isOnEditable) {
       e.preventDefault();
