@@ -63,9 +63,11 @@
     "wrangler": "^4.177.0"
   },
   "overrides": {
+    "glob": ">=15.0.14",
     "nanoid": ">=3.3.18",
     "postcss": "^8.5.26",
-    "terser": ">=5.51.3"
+    "terser": ">=5.51.3",
+    "ws": ">=8.23.4"
   },
   "onlyBuiltDependencies": [
     "core-js",

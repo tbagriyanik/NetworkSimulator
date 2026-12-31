@@ -7,7 +7,7 @@
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)
 ![FOSS](https://img.shields.io/badge/FOSS-Free%20Open%20Source-brightgreen)
 ![Total Lines](https://img.shields.io/badge/total--lines-~256k-lightgrey)
-![Tests](https://img.shields.io/badge/tests-2340-green)
+![Tests](https://img.shields.io/badge/tests-2346-green)
 
 A comprehensive, client-side, browser-based network simulator for learning switching, routing, wireless, security, IoT, CLI terminal workflows.
 
@@ -93,7 +93,7 @@ Simülatör, standart komut formatının yanı sıra yaygın olarak kullanılan 
 | Total Lines / Toplam Satır (`src/`) | ~256,142 |
 | Source Files / Kaynak Dosya | 1196 |
 | Test Files / Test Dosyaları | 257 |
-| Tests / Testler | 2340 |
+| Tests / Testler | 2346 |
 | Documentation Files / Dokümantasyon Dosya | 26 |
 | Example Projects / Örnek Proje | 49 |
 | Guided Lessons / Rehberli Ders | 19 |
